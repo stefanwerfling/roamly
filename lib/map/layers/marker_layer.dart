@@ -126,7 +126,10 @@ class MarkerLayerPainter extends CustomPainter {
     final full = <(Place, Offset)>[];
     Place? sel;
     Offset? selPos;
+    // cull in world units first: cheap compare, no allocation, before any id lookups (6000+ places per frame)
+    final worldReach = camera.viewport.inflate(30 / s);
     for (final p in places) {
+      if (!worldReach.contains(p.world)) continue;
       final hot = p.id == selected || saved.contains(p.id);
       if (!hot && s < tierMin[p.tier]) continue;
       final pos = camera.toScreen(p.world);

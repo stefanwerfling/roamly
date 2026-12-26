@@ -20,6 +20,8 @@
         android:label="Roamly"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- lets simpleperf sample the release build (no debugger, no behaviour change) -->
+        <profileable android:shell="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

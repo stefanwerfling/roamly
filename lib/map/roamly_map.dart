@@ -9,6 +9,7 @@ import '../core/geo/latlng.dart';
 import '../data/regions/region_models.dart';
 import 'layers/base_layer.dart';
 import 'layers/marker_layer.dart';
+import 'layers/raster_cache.dart';
 import 'layers/track_layer.dart';
 import 'map_controller.dart';
 import 'map_style.dart';
@@ -79,6 +80,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
   final _tileLoading = <String>{};
   List<PlanPaths> _tileList = const [];
   Set<String> _wantedTiles = const {};
+  WorldRasterCache? _raster;
 
   /// Plans/tiles whose paths are still being built, a few milliseconds per turn of the event loop.
   final _building = <PlanPaths>[];
@@ -105,8 +107,10 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
     final sw = Stopwatch()..start();
     var changed = false;
     while (_building.isNotEmpty && sw.elapsedMilliseconds < 6) {
-      if (!_building.first.step()) _building.removeAt(0);
-      changed = true;
+      if (!_building.first.step()) {
+        _building.removeAt(0);
+        changed = true; // only finished plans/tiles change the picture (and the cached image)
+      }
     }
     if (changed) {
       setState(() {
@@ -146,6 +150,8 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
       _tileList = const [];
     }
     if (old.controller != widget.controller) {
+      _raster?.dispose();
+      _raster = null;
       old.controller
         ..removeListener(_watchPlans)
         ..detach(this);
@@ -158,6 +164,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
   @override
   void dispose() {
     _buildTimer?.cancel();
+    _raster?.dispose();
     widget.controller
       ..removeListener(_watchPlans)
       ..detach(this);
@@ -272,6 +279,30 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
     }
   }
 
+  /// Base map + town plans, drawn through the image cache (see [WorldRasterCache]).
+  CustomPainter _cachedLayers(MapController c, MapStyle style, double metre) {
+    final hasDetail = widget.loadTile != null && widget.region.tileKeys.isNotEmpty;
+    CustomPainter layersFor(MapController cam) => StackedPainter([
+      BaseLayerPainter(
+        cam,
+        paths: _paths,
+        style: style,
+        layers: widget.layers,
+        tiles: _tileList,
+        hasDetail: hasDetail,
+        metre: metre,
+      ),
+      PlanLayerPainter(cam, plans: _planList, style: style, metre: metre),
+    ]);
+    final cache = _raster ??= WorldRasterCache(c);
+    cache
+      ..painterFor = layersFor
+      ..contentKey = (_paths, _tileList, _planList, style, widget.layers)
+      ..pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _raster?.update());
+    return CachedLayerPainter(cache, layersFor(c), style.land);
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -324,24 +355,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  RepaintBoundary(
-                    child: CustomPaint(
-                      painter: BaseLayerPainter(
-                        c,
-                        paths: _paths,
-                        style: style,
-                        layers: widget.layers,
-                        tiles: _tileList,
-                        hasDetail: widget.loadTile != null && widget.region.tileKeys.isNotEmpty,
-                        metre: metre,
-                      ),
-                    ),
-                  ),
-                  RepaintBoundary(
-                    child: CustomPaint(
-                      painter: PlanLayerPainter(c, plans: _planList, style: style, metre: metre),
-                    ),
-                  ),
+                  RepaintBoundary(child: CustomPaint(painter: _cachedLayers(c, style, metre))),
                   RepaintBoundary(
                     child: CustomPaint(
                       painter: TrailLayerPainter(
