@@ -88,6 +88,11 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
     _paths = BaseMapPaths(widget.region.geometry);
     widget.controller.attach(this);
     widget.controller.addListener(_watchPlans);
+    // a map rebuilt with an existing controller (e.g. scrolled back into a list) gets no size/move event:
+    // load the plans and detail tiles for the current view after the first layout
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _watchPlans();
+    });
   }
 
   @override
@@ -103,7 +108,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
     if (old.controller != widget.controller) {
       old.controller
         ..removeListener(_watchPlans)
-        ..detach();
+        ..detach(this);
       widget.controller
         ..attach(this)
         ..addListener(_watchPlans);
@@ -114,7 +119,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
   void dispose() {
     widget.controller
       ..removeListener(_watchPlans)
-      ..detach();
+      ..detach(this);
     super.dispose();
   }
 
@@ -134,11 +139,19 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
     final y0 = ((se.lat - mLat) * 10).floor(), y1 = ((nw.lat + mLat) * 10).floor();
     if ((x1 - x0 + 1) * (y1 - y0 + 1) > _maxTiles) return;
     final centre = proj.unproject(c.center);
-    final wanted = <String>[
+    int byDist(String a, String b) => _tileDist(a, centre).compareTo(_tileDist(b, centre));
+    final inView = <String>[
       for (var x = x0; x <= x1; x++)
         for (var y = y0; y <= y1; y++)
           if (keys.contains('${x}_$y')) '${x}_$y',
-    ]..sort((a, b) => _tileDist(a, centre).compareTo(_tileDist(b, centre)));
+    ]..sort(byDist);
+    // then the ring of neighbours, so panning across a tile border finds the details already there
+    final ring = <String>[
+      for (var x = x0 - 1; x <= x1 + 1; x++)
+        for (var y = y0 - 1; y <= y1 + 1; y++)
+          if ((x < x0 || x > x1 || y < y0 || y > y1) && keys.contains('${x}_$y')) '${x}_$y',
+    ]..sort(byDist);
+    final wanted = [...inView, if (inView.length + ring.length <= _maxTiles) ...ring];
     for (final key in wanted) {
       if (_tiles.containsKey(key) || _tileLoading.contains(key)) continue;
       if (_tileLoading.length >= 3) break;

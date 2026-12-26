@@ -39,7 +39,9 @@ class MapController extends ChangeNotifier {
 
   void attach(TickerProvider vsync) => _vsync = vsync;
 
-  void detach() {
+  /// Detaches [vsync] (if it is still the attached one: a newer map may already have taken over).
+  void detach([TickerProvider? vsync]) {
+    if (vsync != null && !identical(vsync, _vsync)) return;
     _ticker?.dispose();
     _ticker = null;
     _vsync = null;
