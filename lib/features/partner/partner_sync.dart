@@ -168,7 +168,11 @@ class PartnerSync extends ChangeNotifier implements LanHost, SyncService {
   Future<void> _autoSync(Peer peer) async {
     final c = await contacts.byId(peer.userId);
     if (c == null) return;
-    await contacts.save(c.copyWith(lastSeenAt: DateTime.now()));
+    // the partner may have changed their name since pairing: take it over when the key fingerprint matches
+    final sameKey = peer.fingerprint.isNotEmpty && peer.fingerprint == await LanCrypto.fingerprint(c.signKey);
+    final rename = sameKey && peer.name.trim().isNotEmpty && peer.name != c.name;
+    await contacts.save(c.copyWith(lastSeenAt: DateTime.now(), name: rename ? peer.name.trim() : null));
+    if (rename) notifyListeners();
     if (c.accepted) await syncWith(c, peer);
   }
 

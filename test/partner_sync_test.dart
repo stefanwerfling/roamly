@@ -19,7 +19,7 @@ class FakeDiscovery implements PeerDiscovery {
   final _c = StreamController<List<Peer>>.broadcast();
   List<Peer> _current = const [];
   int? port;
-  String? userId, name;
+  String? userId, name, fingerprint;
 
   @override
   Stream<List<Peer>> get peers => _c.stream;
@@ -37,6 +37,7 @@ class FakeDiscovery implements PeerDiscovery {
     this.port = port;
     this.userId = userId;
     this.name = name;
+    this.fingerprint = fingerprint;
   }
 
   @override
@@ -77,7 +78,7 @@ class Phone {
   Peer get asPeer => Peer(
     userId: discovery.userId!,
     name: discovery.name ?? label,
-    fingerprint: '',
+    fingerprint: discovery.fingerprint ?? '',
     host: '127.0.0.1',
     port: discovery.port!,
   );
@@ -243,6 +244,20 @@ void main() {
     await anna.sync.syncWith(ac, stefan.asPeer, force: true);
     expect(anna.sync.pending, isEmpty);
     expect(await anna.tracks.byId('s-track'), isNull);
+  });
+
+  test('a new name on the partner phone shows up on mine the next time it is seen', () async {
+    await pair();
+    expect((await stefan.contacts.byId(anna.discovery.userId!))!.name, 'Anna');
+    await anna.sync.setName('Anna Maria');
+    stefan.discovery.show([anna.asPeer]);
+    await _settle(() async => (await stefan.contacts.byId(anna.discovery.userId!))!.name == 'Anna Maria');
+    // a stranger announcing the same id with another key cannot rename her
+    stefan.discovery.show([
+      Peer(userId: anna.discovery.userId!, name: 'Fake', fingerprint: 'abc', host: '127.0.0.1', port: 1),
+    ]);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect((await stefan.contacts.byId(anna.discovery.userId!))!.name, 'Anna Maria');
   });
 
   test('without pairing nothing can be read; after removal syncing stops', () async {

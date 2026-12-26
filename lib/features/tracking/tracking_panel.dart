@@ -9,7 +9,9 @@ import '../../core/geo/geo_math.dart';
 import '../../core/geo/latlng.dart';
 import '../../data/regions/region_models.dart';
 import '../../services/location_service.dart';
+import '../../services/power_service.dart';
 import '../places/map_screen.dart' show showLocationDenied;
+import 'pocket_mode.dart';
 
 /// Starts a recording (optionally at a destination) and explains a denied permission.
 Future<void> startHike(BuildContext context, WidgetRef ref, {Place? place}) async {
@@ -22,9 +24,18 @@ Future<void> startHike(BuildContext context, WidgetRef ref, {Place? place}) asyn
     return;
   }
   ref.read(selectedPlaceIdProvider.notifier).select(null);
+  // without this Android may put the recording to sleep (Doze / Samsung "Apps im Standby")
+  final power = ref.read(powerServiceProvider);
+  final ps = await power.status();
+  if (!ps.unrestricted) await power.requestUnrestricted();
+  if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('Aufzeichnung läuft — auch bei ausgeschaltetem Bildschirm.'),
+    SnackBar(
+      content: Text(
+        ps.gpsStopsWithScreenOff
+            ? 'Aufzeichnung läuft. Energiesparmodus ist an: Bildschirm bleibt an, „Tasche“ dunkelt ihn ab.'
+            : 'Aufzeichnung läuft — auch bei ausgeschaltetem Bildschirm.',
+      ),
       duration: Duration(seconds: 3),
     ),
   );
@@ -60,18 +71,42 @@ class TrackingPanel extends ConsumerStatefulWidget {
 
 class _TrackingPanelState extends ConsumerState<TrackingPanel> {
   Timer? _tick;
+  late final PowerService _powerSvc = ref.read(powerServiceProvider);
+  PowerStatus _power = const PowerStatus();
+  bool _screenOn = false;
+  int _n = 0;
 
   @override
   void initState() {
     super.initState();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    _checkPower();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (++_n % 10 == 0) _checkPower();
+      setState(() {});
+    });
   }
 
   @override
   void dispose() {
     _tick?.cancel();
+    if (_screenOn) _powerSvc.keepScreenOn(false);
     super.dispose();
   }
+
+  /// In battery saver Android switches GPS off as soon as the screen goes dark. While recording we then keep the
+  /// screen on (pocket mode makes that cheap) so the track has no gaps.
+  Future<void> _checkPower() async {
+    final p = await _powerSvc.status();
+    if (!mounted) return;
+    final want = p.gpsStopsWithScreenOff && ref.read(trackingProvider).recording;
+    if (want != _screenOn) {
+      _screenOn = want;
+      await _powerSvc.keepScreenOn(want);
+    }
+    if (mounted) setState(() => _power = p);
+  }
+
+  void _pocket() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PocketMode()));
 
   Future<void> _stop() async {
     final ok = await showDialog<bool>(
@@ -98,6 +133,15 @@ class _TrackingPanelState extends ConsumerState<TrackingPanel> {
 
   @override
   Widget build(BuildContext context) {
+    // paused or finished: let the screen go dark again right away; recording again: check at once
+    ref.listen(trackingProvider.select((x) => x.recording), (_, recording) {
+      if (!recording && _screenOn) {
+        _screenOn = false;
+        _powerSvc.keepScreenOn(false);
+      } else if (recording) {
+        _checkPower();
+      }
+    });
     final s = ref.watch(trackingProvider);
     final t = s.track;
     if (t == null) return const SizedBox.shrink();
@@ -164,6 +208,30 @@ class _TrackingPanelState extends ConsumerState<TrackingPanel> {
                     stat(speed == null ? '–' : speed.toStringAsFixed(1).replaceAll('.', ','), 'km/h'),
                   ],
                 ),
+                if (s.recording && _power.gpsStopsWithScreenOff) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                    decoration: BoxDecoration(color: cs.tertiaryContainer, borderRadius: BorderRadius.circular(14)),
+                    child: Row(
+                      children: [
+                        Icon(Icons.battery_saver, size: 20, color: cs.onTertiaryContainer),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Energiesparmodus: Der Bildschirm bleibt an, damit GPS weiterläuft.',
+                            style: theme.textTheme.bodySmall?.copyWith(color: cs.onTertiaryContainer),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: _pocket,
+                          icon: const Icon(Icons.dark_mode_outlined, size: 18),
+                          label: const Text('Tasche'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 // the camera is what you need most on the way: big, full width, right under the thumb
                 SizedBox(

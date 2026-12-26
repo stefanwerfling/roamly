@@ -1,6 +1,13 @@
 package com.roamly
 
+import android.annotation.SuppressLint
 import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.WindowManager
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
@@ -13,6 +20,34 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.roamly/power").setMethodCallHandler { call, result ->
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            when (call.method) {
+                "status" -> result.success(
+                    mapOf(
+                        "powerSave" to pm.isPowerSaveMode,
+                        "locationMode" to (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pm.locationPowerSaveMode else 0),
+                        "unrestricted" to pm.isIgnoringBatteryOptimizations(packageName),
+                    )
+                )
+                "requestUnrestricted" -> {
+                    result.success(requestUnrestricted(pm))
+                }
+                "keepScreenOn" -> {
+                    if (call.argument<Boolean>("on") == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    result.success(null)
+                }
+                "dim" -> {
+                    val attrs = window.attributes
+                    attrs.screenBrightness = if (call.argument<Boolean>("on") == true) 0.01f
+                        else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    window.attributes = attrs
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.roamly/gallery").setMethodCallHandler { call, result ->
             if (call.method != "saveImage") return@setMethodCallHandler result.notImplemented()
             val path = call.argument<String>("path")!!
@@ -26,6 +61,19 @@ class MainActivity : FlutterActivity() {
                     runOnUiThread { result.error("save_failed", e.message, null) }
                 }
             }.start()
+        }
+    }
+
+    /** Asks Android to exempt Roamly from battery optimisation (Doze / Samsung "sleeping apps"). */
+    @SuppressLint("BatteryLife")
+    private fun requestUnrestricted(pm: PowerManager): Boolean {
+        if (pm.isIgnoringBatteryOptimizations(packageName)) return true
+        return try {
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+            false
+        } catch (e: Exception) {
+            try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (_: Exception) {}
+            false
         }
     }
 
