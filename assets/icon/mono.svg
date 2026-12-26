@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Monochrom für Android "Themed icons": nur Alpha zählt -->
+  <circle cx="352" cy="372" r="62" fill="#fff"/>
+  <path d="M0 720 C 140 650 270 630 390 664 C 510 698 600 628 720 630 C 840 632 930 670 1024 700 L 1024 1024 L 0 1024 Z" fill="#fff" fill-opacity="0.55"/>
+  <path fill-rule="evenodd" fill="#fff" d="M672 316 C 606 316 556 366 556 430 C 556 516 672 600 672 600 C 672 600 788 516 788 430 C 788 366 738 316 672 316 Z M672 386 a44 44 0 1 0 0.01 0 Z"/>
+</svg>

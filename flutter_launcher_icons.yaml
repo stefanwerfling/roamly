@@ -1,0 +1,12 @@
+# Quelle: assets/icon/*.svg (neu rendern mit rsvg-convert -w 1024 -h 1024 <svg> -o <png>), dann:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/icon.png
+  adaptive_icon_background: assets/icon/bg.png
+  adaptive_icon_foreground: assets/icon/fg.png
+  adaptive_icon_monochrome: assets/icon/mono.png
+  remove_alpha_ios: true
+  # Vorlage ist bereits randlos mit Safe Zone gezeichnet
+  adaptive_icon_foreground_inset: 0

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Roamly: Sonne, Hügel, Wanderpfad zum Ziel-Pin. Hügel laufen randlos, Pin und Sonne liegen in der Safe Zone. -->
+  <circle cx="352" cy="372" r="62" fill="#f6d27a"/>
+  <!-- hintere Hügel -->
+  <path d="M0 640 C 120 560 230 520 330 548 C 430 576 500 470 610 456 C 720 442 820 500 1024 600 L 1024 1024 L 0 1024 Z" fill="#eea48f"/>
+  <!-- vordere Hügel -->
+  <path d="M0 720 C 140 650 270 630 390 664 C 510 698 600 628 720 630 C 840 632 930 670 1024 700 L 1024 1024 L 0 1024 Z" fill="#f8f5ec"/>
+  <!-- Pfad -->
+  <path d="M420 1024 C 410 930 500 880 548 830 C 596 780 560 740 610 700 C 640 676 664 664 672 626"
+        fill="none" stroke="#c8553d" stroke-width="28" stroke-linecap="round" stroke-dasharray="2 54"/>
+  <!-- Pin -->
+  <path d="M672 316 C 606 316 556 366 556 430 C 556 516 672 600 672 600 C 672 600 788 516 788 430 C 788 366 738 316 672 316 Z" fill="#24231f"/>
+  <circle cx="672" cy="430" r="44" fill="#f8f5ec"/>
+</svg>
