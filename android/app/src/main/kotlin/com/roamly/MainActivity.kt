@@ -20,6 +20,15 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.roamly/steps").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "start" -> result.success(StepCounter.start(this))
+                "read" -> result.success(StepCounter.read())
+                "stop" -> { StepCounter.stop(); result.success(null) }
+                "available" -> result.success(StepCounter.available(this))
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.roamly/power").setMethodCallHandler { call, result ->
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
             when (call.method) {

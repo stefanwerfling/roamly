@@ -30,6 +30,9 @@ class Tracks extends Table with SyncColumns {
   RealColumn get ascentM => real().withDefault(const Constant(0))();
   RealColumn get descentM => real().withDefault(const Constant(0))();
   IntColumn get movingS => integer().withDefault(const Constant(0))();
+
+  /// counted steps (schema v4)
+  IntColumn get steps => integer().nullable()();
   TextColumn get placeId => text().nullable()();
   TextColumn get regionId => text().nullable()();
   TextColumn get notes => text().nullable()();
@@ -120,7 +123,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'roamly'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -140,6 +143,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.addColumn(photos, photos.favorite);
+      }
+      if (from < 4) {
+        await m.addColumn(tracks, tracks.steps);
       }
     },
     beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),

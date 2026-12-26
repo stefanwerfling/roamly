@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../data/models/syncable.dart';
 import '../../data/models/track.dart';
 import '../../services/location_service.dart';
+import '../../services/step_service.dart';
 import 'track_stats.dart';
 
 class TrackingState {
@@ -40,6 +41,28 @@ class TrackingController extends Notifier<TrackingState> {
   TrackStats _stats = TrackStats();
   int _seq = 0;
   int _segment = 0;
+  StepTally _steps = StepTally();
+  bool _counting = false;
+
+  Future<void> _startSteps() async {
+    _steps.begin();
+    _counting = await ref.read(stepServiceProvider).start();
+    if (_counting) _steps.update(await ref.read(stepServiceProvider).read());
+  }
+
+  Future<int?> _readSteps() async {
+    if (!_counting) return state.track?.steps;
+    return _steps.update(await ref.read(stepServiceProvider).read());
+  }
+
+  Future<int?> _endSteps() async {
+    if (!_counting) return state.track?.steps;
+    final total = _steps.update(await ref.read(stepServiceProvider).read());
+    _steps.end();
+    _counting = false;
+    await ref.read(stepServiceProvider).stop();
+    return total;
+  }
 
   /// GPS fixes worse than this are dropped.
   static const maxAccuracyM = 30.0;
@@ -58,6 +81,7 @@ class TrackingController extends Notifier<TrackingState> {
     _stats = TrackStats.of(pts);
     _seq = pts.isEmpty ? 0 : pts.length;
     _segment = pts.isEmpty ? 0 : pts.last.segment + 1;
+    _steps = StepTally(t.steps ?? 0);
     final paused = t.copyWith(status: TrackStatus.paused);
     await repo.save(paused);
     state = TrackingState(track: paused, points: pts, restored: true);
@@ -85,8 +109,10 @@ class TrackingController extends Notifier<TrackingState> {
     _stats = TrackStats();
     _seq = 0;
     _segment = 0;
+    _steps = StepTally();
     state = TrackingState(track: track, resumedAt: now);
     _listen();
+    await _startSteps();
     return access;
   }
 
@@ -111,7 +137,13 @@ class TrackingController extends Notifier<TrackingState> {
     if (!_stats.add(p)) return;
     final repo = ref.read(trackRepositoryProvider);
     await repo.addPoint(t.id, _seq++, p);
-    final updated = t.copyWith(distanceM: _stats.distanceM, ascentM: _stats.ascentM, descentM: _stats.descentM);
+    final steps = await _readSteps();
+    final updated = t.copyWith(
+      distanceM: _stats.distanceM,
+      ascentM: _stats.ascentM,
+      descentM: _stats.descentM,
+      steps: steps,
+    );
     // Stats are written every few points (points themselves are already safe).
     if (_seq % 5 == 0) await repo.save(updated);
     final cur = state.track;
@@ -123,7 +155,8 @@ class TrackingController extends Notifier<TrackingState> {
     final t = state.track;
     if (t == null || !state.recording) return;
     await _unlisten();
-    final paused = t.copyWith(status: TrackStatus.paused, movingS: state.moving.inSeconds);
+    final steps = await _endSteps();
+    final paused = t.copyWith(status: TrackStatus.paused, movingS: state.moving.inSeconds, steps: steps);
     await ref.read(trackRepositoryProvider).save(paused);
     _segment++;
     state = TrackingState(track: paused, points: state.points, lastPosition: state.lastPosition);
@@ -144,6 +177,7 @@ class TrackingController extends Notifier<TrackingState> {
       lastPosition: state.lastPosition,
     );
     _listen();
+    await _startSteps();
     return access;
   }
 
@@ -153,6 +187,7 @@ class TrackingController extends Notifier<TrackingState> {
     final t = state.track;
     if (t == null) return null;
     await _unlisten();
+    final steps = await _endSteps();
     final repo = ref.read(trackRepositoryProvider);
     final moving = state.moving.inSeconds;
     final empty = state.points.length < 2;
@@ -169,6 +204,7 @@ class TrackingController extends Notifier<TrackingState> {
       distanceM: _stats.distanceM,
       ascentM: _stats.ascentM,
       descentM: _stats.descentM,
+      steps: steps,
     );
     await repo.save(done);
     return done;

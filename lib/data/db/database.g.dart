@@ -161,6 +161,15 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _stepsMeta = const VerificationMeta('steps');
+  @override
+  late final GeneratedColumn<int> steps = GeneratedColumn<int>(
+    'steps',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _placeIdMeta = const VerificationMeta(
     'placeId',
   );
@@ -228,6 +237,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     ascentM,
     descentM,
     movingS,
+    steps,
     placeId,
     regionId,
     notes,
@@ -342,6 +352,12 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         movingS.isAcceptableOrUnknown(data['moving_s']!, _movingSMeta),
       );
     }
+    if (data.containsKey('steps')) {
+      context.handle(
+        _stepsMeta,
+        steps.isAcceptableOrUnknown(data['steps']!, _stepsMeta),
+      );
+    }
     if (data.containsKey('place_id')) {
       context.handle(
         _placeIdMeta,
@@ -437,6 +453,10 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         DriftSqlType.int,
         data['${effectivePrefix}moving_s'],
       )!,
+      steps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}steps'],
+      ),
       placeId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}place_id'],
@@ -485,6 +505,9 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
   final double ascentM;
   final double descentM;
   final int movingS;
+
+  /// counted steps (schema v4)
+  final int? steps;
   final String? placeId;
   final String? regionId;
   final String? notes;
@@ -507,6 +530,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     required this.ascentM,
     required this.descentM,
     required this.movingS,
+    this.steps,
     this.placeId,
     this.regionId,
     this.notes,
@@ -536,6 +560,9 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     map['ascent_m'] = Variable<double>(ascentM);
     map['descent_m'] = Variable<double>(descentM);
     map['moving_s'] = Variable<int>(movingS);
+    if (!nullToAbsent || steps != null) {
+      map['steps'] = Variable<int>(steps);
+    }
     if (!nullToAbsent || placeId != null) {
       map['place_id'] = Variable<String>(placeId);
     }
@@ -576,6 +603,9 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       ascentM: Value(ascentM),
       descentM: Value(descentM),
       movingS: Value(movingS),
+      steps: steps == null && nullToAbsent
+          ? const Value.absent()
+          : Value(steps),
       placeId: placeId == null && nullToAbsent
           ? const Value.absent()
           : Value(placeId),
@@ -614,6 +644,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       ascentM: serializer.fromJson<double>(json['ascentM']),
       descentM: serializer.fromJson<double>(json['descentM']),
       movingS: serializer.fromJson<int>(json['movingS']),
+      steps: serializer.fromJson<int?>(json['steps']),
       placeId: serializer.fromJson<String?>(json['placeId']),
       regionId: serializer.fromJson<String?>(json['regionId']),
       notes: serializer.fromJson<String?>(json['notes']),
@@ -639,6 +670,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       'ascentM': serializer.toJson<double>(ascentM),
       'descentM': serializer.toJson<double>(descentM),
       'movingS': serializer.toJson<int>(movingS),
+      'steps': serializer.toJson<int?>(steps),
       'placeId': serializer.toJson<String?>(placeId),
       'regionId': serializer.toJson<String?>(regionId),
       'notes': serializer.toJson<String?>(notes),
@@ -662,6 +694,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     double? ascentM,
     double? descentM,
     int? movingS,
+    Value<int?> steps = const Value.absent(),
     Value<String?> placeId = const Value.absent(),
     Value<String?> regionId = const Value.absent(),
     Value<String?> notes = const Value.absent(),
@@ -684,6 +717,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     ascentM: ascentM ?? this.ascentM,
     descentM: descentM ?? this.descentM,
     movingS: movingS ?? this.movingS,
+    steps: steps.present ? steps.value : this.steps,
     placeId: placeId.present ? placeId.value : this.placeId,
     regionId: regionId.present ? regionId.value : this.regionId,
     notes: notes.present ? notes.value : this.notes,
@@ -710,6 +744,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       ascentM: data.ascentM.present ? data.ascentM.value : this.ascentM,
       descentM: data.descentM.present ? data.descentM.value : this.descentM,
       movingS: data.movingS.present ? data.movingS.value : this.movingS,
+      steps: data.steps.present ? data.steps.value : this.steps,
       placeId: data.placeId.present ? data.placeId.value : this.placeId,
       regionId: data.regionId.present ? data.regionId.value : this.regionId,
       notes: data.notes.present ? data.notes.value : this.notes,
@@ -735,6 +770,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           ..write('ascentM: $ascentM, ')
           ..write('descentM: $descentM, ')
           ..write('movingS: $movingS, ')
+          ..write('steps: $steps, ')
           ..write('placeId: $placeId, ')
           ..write('regionId: $regionId, ')
           ..write('notes: $notes, ')
@@ -760,6 +796,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     ascentM,
     descentM,
     movingS,
+    steps,
     placeId,
     regionId,
     notes,
@@ -784,6 +821,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           other.ascentM == this.ascentM &&
           other.descentM == this.descentM &&
           other.movingS == this.movingS &&
+          other.steps == this.steps &&
           other.placeId == this.placeId &&
           other.regionId == this.regionId &&
           other.notes == this.notes &&
@@ -806,6 +844,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
   final Value<double> ascentM;
   final Value<double> descentM;
   final Value<int> movingS;
+  final Value<int?> steps;
   final Value<String?> placeId;
   final Value<String?> regionId;
   final Value<String?> notes;
@@ -827,6 +866,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.ascentM = const Value.absent(),
     this.descentM = const Value.absent(),
     this.movingS = const Value.absent(),
+    this.steps = const Value.absent(),
     this.placeId = const Value.absent(),
     this.regionId = const Value.absent(),
     this.notes = const Value.absent(),
@@ -849,6 +889,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.ascentM = const Value.absent(),
     this.descentM = const Value.absent(),
     this.movingS = const Value.absent(),
+    this.steps = const Value.absent(),
     this.placeId = const Value.absent(),
     this.regionId = const Value.absent(),
     this.notes = const Value.absent(),
@@ -876,6 +917,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Expression<double>? ascentM,
     Expression<double>? descentM,
     Expression<int>? movingS,
+    Expression<int>? steps,
     Expression<String>? placeId,
     Expression<String>? regionId,
     Expression<String>? notes,
@@ -898,6 +940,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       if (ascentM != null) 'ascent_m': ascentM,
       if (descentM != null) 'descent_m': descentM,
       if (movingS != null) 'moving_s': movingS,
+      if (steps != null) 'steps': steps,
       if (placeId != null) 'place_id': placeId,
       if (regionId != null) 'region_id': regionId,
       if (notes != null) 'notes': notes,
@@ -922,6 +965,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Value<double>? ascentM,
     Value<double>? descentM,
     Value<int>? movingS,
+    Value<int?>? steps,
     Value<String?>? placeId,
     Value<String?>? regionId,
     Value<String?>? notes,
@@ -944,6 +988,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       ascentM: ascentM ?? this.ascentM,
       descentM: descentM ?? this.descentM,
       movingS: movingS ?? this.movingS,
+      steps: steps ?? this.steps,
       placeId: placeId ?? this.placeId,
       regionId: regionId ?? this.regionId,
       notes: notes ?? this.notes,
@@ -998,6 +1043,9 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     if (movingS.present) {
       map['moving_s'] = Variable<int>(movingS.value);
     }
+    if (steps.present) {
+      map['steps'] = Variable<int>(steps.value);
+    }
     if (placeId.present) {
       map['place_id'] = Variable<String>(placeId.value);
     }
@@ -1036,6 +1084,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
           ..write('ascentM: $ascentM, ')
           ..write('descentM: $descentM, ')
           ..write('movingS: $movingS, ')
+          ..write('steps: $steps, ')
           ..write('placeId: $placeId, ')
           ..write('regionId: $regionId, ')
           ..write('notes: $notes, ')
@@ -4343,6 +4392,7 @@ typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
   Value<double> ascentM,
   Value<double> descentM,
   Value<int> movingS,
+  Value<int?> steps,
   Value<String?> placeId,
   Value<String?> regionId,
   Value<String?> notes,
@@ -4365,6 +4415,7 @@ typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<double> ascentM,
   Value<double> descentM,
   Value<int> movingS,
+  Value<int?> steps,
   Value<String?> placeId,
   Value<String?> regionId,
   Value<String?> notes,
@@ -4472,6 +4523,11 @@ class $$TracksTableFilterComposer
 
   ColumnFilters<int> get movingS => $composableBuilder(
     column: $table.movingS,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get steps => $composableBuilder(
+    column: $table.steps,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4605,6 +4661,11 @@ class $$TracksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get steps => $composableBuilder(
+    column: $table.steps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get placeId => $composableBuilder(
     column: $table.placeId,
     builder: (column) => ColumnOrderings(column),
@@ -4685,6 +4746,9 @@ class $$TracksTableAnnotationComposer
 
   GeneratedColumn<int> get movingS =>
       $composableBuilder(column: $table.movingS, builder: (column) => column);
+
+  GeneratedColumn<int> get steps =>
+      $composableBuilder(column: $table.steps, builder: (column) => column);
 
   GeneratedColumn<String> get placeId =>
       $composableBuilder(column: $table.placeId, builder: (column) => column);
@@ -4769,6 +4833,7 @@ class $$TracksTableTableManager
                 Value<double> ascentM = const Value.absent(),
                 Value<double> descentM = const Value.absent(),
                 Value<int> movingS = const Value.absent(),
+                Value<int?> steps = const Value.absent(),
                 Value<String?> placeId = const Value.absent(),
                 Value<String?> regionId = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
@@ -4790,6 +4855,7 @@ class $$TracksTableTableManager
                 ascentM: ascentM,
                 descentM: descentM,
                 movingS: movingS,
+                steps: steps,
                 placeId: placeId,
                 regionId: regionId,
                 notes: notes,
@@ -4813,6 +4879,7 @@ class $$TracksTableTableManager
                 Value<double> ascentM = const Value.absent(),
                 Value<double> descentM = const Value.absent(),
                 Value<int> movingS = const Value.absent(),
+                Value<int?> steps = const Value.absent(),
                 Value<String?> placeId = const Value.absent(),
                 Value<String?> regionId = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
@@ -4834,6 +4901,7 @@ class $$TracksTableTableManager
                 ascentM: ascentM,
                 descentM: descentM,
                 movingS: movingS,
+                steps: steps,
                 placeId: placeId,
                 regionId: regionId,
                 notes: notes,

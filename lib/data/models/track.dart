@@ -63,6 +63,7 @@ class Track implements Syncable {
     this.ascentM = 0,
     this.descentM = 0,
     this.movingS = 0,
+    this.steps,
     this.placeId,
     this.regionId,
     this.notes,
@@ -85,6 +86,9 @@ class Track implements Syncable {
 
   /// Recorded time without pauses, in seconds.
   final int movingS;
+
+  /// Steps counted by the phone's step sensor while recording (null = not counted, e.g. older hikes).
+  final int? steps;
 
   /// Destination this hike belongs to (Place.id), if started from one.
   final String? placeId;
@@ -122,6 +126,7 @@ class Track implements Syncable {
     double? ascentM,
     double? descentM,
     int? movingS,
+    int? steps,
     String? notes,
     String? hikeId,
     DateTime? updatedAt,
@@ -138,6 +143,7 @@ class Track implements Syncable {
     ascentM: ascentM ?? this.ascentM,
     descentM: descentM ?? this.descentM,
     movingS: movingS ?? this.movingS,
+    steps: steps ?? this.steps,
     placeId: placeId,
     regionId: regionId,
     notes: notes ?? this.notes,
@@ -161,6 +167,7 @@ class Track implements Syncable {
     'ascentM': ascentM,
     'descentM': descentM,
     'movingS': movingS,
+    'steps': steps,
     'placeId': placeId,
     'regionId': regionId,
     'notes': notes,
@@ -178,6 +185,7 @@ class Track implements Syncable {
     ascentM: (j['ascentM'] as num).toDouble(),
     descentM: (j['descentM'] as num?)?.toDouble() ?? 0,
     movingS: (j['movingS'] as num).toInt(),
+    steps: (j['steps'] as num?)?.toInt(),
     placeId: j['placeId'] as String?,
     regionId: j['regionId'] as String?,
     notes: j['notes'] as String?,

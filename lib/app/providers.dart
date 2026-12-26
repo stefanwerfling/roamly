@@ -22,6 +22,7 @@ import '../services/app_paths.dart';
 import '../services/identity_service.dart';
 import '../services/location_service.dart';
 import '../services/power_service.dart';
+import '../services/step_service.dart';
 
 // ---- infrastructure (override in tests) -----------------------------------------------------------------------------
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -59,6 +60,7 @@ final contactsProvider = StreamProvider<List<Contact>>((ref) => ref.watch(contac
 final regionRepositoryProvider = Provider<RegionRepository>((ref) => RegionRepository());
 final locationServiceProvider = Provider<LocationService>((ref) => LocationService());
 final powerServiceProvider = Provider<PowerService>((ref) => PowerService());
+final stepServiceProvider = Provider<StepService>((ref) => StepService());
 final photoServiceProvider = Provider<PhotoService>((ref) => PhotoService(ref.watch(photoRepositoryProvider)));
 
 // ---- region + map ---------------------------------------------------------------------------------------------------

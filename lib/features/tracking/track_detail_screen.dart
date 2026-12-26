@@ -21,6 +21,8 @@ import '../../services/app_paths.dart';
 import '../photos/photo_viewer.dart';
 import '../places/map_screen.dart' show segmentsOf, mapPhotosOf;
 import 'gpx.dart';
+import '../../services/step_service.dart';
+import 'hike_person.dart';
 import 'route_image.dart';
 import 'tracks_screen.dart' show formatDate;
 
@@ -64,7 +66,6 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
     }
     if (bounds == null) return;
     final safe = t.name.replaceAll(RegExp(r'[^\w\-äöüÄÖÜß ]'), '').trim().replaceAll(' ', '_');
-    final avg = t.movingS > 0 ? t.distanceM / t.movingS * 3.6 : 0.0;
     final controller = MapController();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -95,8 +96,11 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
           stats: [
             (value: GeoMath.formatDistance(t.distanceM), label: 'Strecke'),
             (value: GeoMath.formatDuration(Duration(seconds: t.movingS)), label: 'Zeit'),
+            (
+              value: '${t.steps == null ? '≈ ' : ''}${formatSteps(t.steps ?? estimateSteps(t.distanceM))}',
+              label: 'Schritte',
+            ),
             (value: '${t.ascentM.round()} m', label: 'Aufstieg'),
-            (value: avg.toStringAsFixed(1).replaceAll('.', ','), label: 'Ø km/h'),
           ],
           fileName: safe.isEmpty ? 'wanderung' : safe,
           onShare: (png) => SharePlus.instance.share(
@@ -212,15 +216,8 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
       _map.fit(r.inflate(2), padding: const EdgeInsets.fromLTRB(36, 76, 36, 28), maxScale: 60, animate: false);
     }
     final place = track.placeId == null ? null : region.placeById[track.placeId];
-    final avg = track.movingS > 0 ? track.distanceM / track.movingS * 3.6 : 0.0;
     final favCount = photos.where((p) => p.favorite).length;
     final shown = _onlyFavorites && favCount > 0 ? photos.where((p) => p.favorite).toList() : photos;
-    Widget stat(String v, String l) => Column(
-      children: [
-        Text(v, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-        Text(l, style: theme.textTheme.labelSmall),
-      ],
-    );
 
     return Scaffold(
       appBar: AppBar(
@@ -325,48 +322,17 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
                 style: theme.textTheme.bodySmall,
               ),
             ),
-            if (others.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 4,
-                  children: [
-                    for (final t in [track, ...others])
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 18,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: t.isMine ? const Color(0xff7656b8) : const Color(0xff1f8a86),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${nameOf(t.ownerId)} · ${GeoMath.formatDistance(t.distanceM)}',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
+            // each person on their own: key figures with steps and the height profile from their GPS points
+            for (final (i, t) in [track, ...others].indexed) ...[
+              if (i > 0) const Divider(indent: 16, endIndent: 16, height: 8),
+              HikePersonSection(
+                track: t,
+                points: t.id == track.id ? pts : (ref.watch(trackPointsProvider(t.id)).value ?? const []),
+                name: t.isMine ? 'Du' : nameOf(t.ownerId),
+                color: t.isMine ? const Color(0xff7656b8) : const Color(0xff1f8a86),
               ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  stat(GeoMath.formatDistance(track.distanceM), 'Strecke'),
-                  stat(GeoMath.formatDuration(Duration(seconds: track.movingS)), 'Zeit'),
-                  stat('${track.ascentM.round()} m', 'Aufstieg'),
-                  stat('${track.descentM.round()} m', 'Abstieg'),
-                  stat(avg.toStringAsFixed(1).replaceAll('.', ','), 'Ø km/h'),
-                ],
-              ),
-            ),
+            ],
+            const SizedBox(height: 8),
             const Divider(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),

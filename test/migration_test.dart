@@ -20,6 +20,7 @@ void main() {
             .map((r) => r.read<String>('sql'))
             .where((s) => !s.contains('"contacts"') && !s.contains('"hike_decisions"'))
             .map((s) => s.replaceAll(RegExp(r',\s*"(owner_id|hike_id)" TEXT NULL'), ''))
+            .map((s) => s.replaceAll(RegExp(r',\s*"steps" INTEGER NULL'), ''))
             .map(
               (s) => s.replaceAll(
                 RegExp(r',\s*"favorite" INTEGER NOT NULL DEFAULT 0 CHECK \("favorite" IN \(0, 1\)\)'),
@@ -52,6 +53,8 @@ void main() {
     expect(track.hikeId, isNull);
     expect((await DriftPhotoRepository(db).byId('p1'))!.isMine, isTrue);
     expect((await DriftPhotoRepository(db).byId('p1'))!.favorite, isFalse, reason: 'v3 column added');
+    final tracksAfter = await DriftTrackRepository(db).all();
+    expect(tracksAfter.every((t) => t.steps == null), isTrue, reason: 'v4 column added, old hikes have no count');
     await DriftPhotoRepository(db).setFavorite('p1', true);
     final fav = (await DriftPhotoRepository(db).byId('p1'))!;
     expect(fav.favorite, isTrue);
