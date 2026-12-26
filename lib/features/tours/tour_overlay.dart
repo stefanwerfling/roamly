@@ -26,20 +26,25 @@ class TourOverlay extends StatelessWidget {
         [for (final p in tour.located) (p, region.projection.project(p.lat!, p.lon!))],
         tour.loop,
         controller,
+        [for (final (lat, lon) in tour.path) region.projection.project(lat, lon)],
       ),
     ),
   );
 }
 
 class _TourPainter extends CustomPainter {
-  _TourPainter(this.points, this.loop, this.c) : super(repaint: c);
+  _TourPainter(this.points, this.loop, this.c, this.way) : super(repaint: c);
 
   final List<(TourPoint, Offset)> points;
+
+  /// The real way (world units); when known it is drawn instead of the dashed point-to-point line.
+  final List<Offset> way;
   final bool loop;
   final MapController c;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (way.length > 1) _drawWay(canvas);
     if (points.isEmpty) return;
     final screen = [for (final (_, w) in points) c.toScreen(w)];
     final path = [...screen, if (loop && screen.length > 2) screen.first];
@@ -52,7 +57,7 @@ class _TourPainter extends CustomPainter {
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     final view = (Offset.zero & size).inflate(20);
-    for (var i = 0; i + 1 < path.length; i++) {
+    for (var i = 0; way.length < 2 && i + 1 < path.length; i++) {
       final seg = _clip(path[i], path[i + 1], view);
       if (seg == null) continue;
       _dashed(canvas, seg.$1, seg.$2, halo, 9, 7);
@@ -75,6 +80,28 @@ class _TourPainter extends CustomPainter {
       )..layout();
       tp.paint(canvas, o - Offset(tp.width / 2, tp.height / 2));
     }
+  }
+
+  /// Solid line along the way, in world units under the camera transform (a few hundred points: cheap).
+  void _drawWay(Canvas canvas) {
+    final s = c.scale;
+    final p = Path()..moveTo(way.first.dx, way.first.dy);
+    for (final o in way.skip(1)) {
+      p.lineTo(o.dx, o.dy);
+    }
+    canvas.save();
+    canvas.translate(c.size.width / 2, c.size.height / 2);
+    canvas.scale(s);
+    canvas.translate(-c.center.dx, -c.center.dy);
+    Paint line(Color color, double px) => Paint()
+      ..style = PaintingStyle.stroke
+      ..color = color
+      ..strokeWidth = px / s
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(p, line(Colors.white.withValues(alpha: 0.9), 8));
+    canvas.drawPath(p, line(tourRed, 4.5));
+    canvas.restore();
   }
 
   /// The part of a–b inside [r] (Liang–Barsky), or null. Keeps the dash loop short however far one zooms in.
@@ -110,14 +137,14 @@ class _TourPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TourPainter old) => old.points != points || old.loop != loop;
+  bool shouldRepaint(_TourPainter old) => old.points != points || old.loop != loop || old.way != way;
 }
 
 /// World rectangle around all located points of [tour] (for fitting the map).
 Rect? tourBounds(Tour tour, RegionData region) {
   Rect? r;
-  for (final p in tour.located) {
-    final w = region.projection.project(p.lat!, p.lon!);
+  for (final (lat, lon) in [for (final p in tour.located) (p.lat!, p.lon!), ...tour.path]) {
+    final w = region.projection.project(lat, lon);
     final pr = Rect.fromCenter(center: w, width: 0, height: 0);
     r = r == null ? pr : r.expandToInclude(pr);
   }

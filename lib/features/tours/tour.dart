@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../../core/geo/polyline.dart';
+
 /// A numbered point of a tour: A = start/parking, 1, 2, … stops; [photo] = recommended photo spot.
 class TourPoint {
   const TourPoint({required this.label, required this.name, this.photo = false, this.lat, this.lon});
@@ -39,6 +41,8 @@ class Tour {
     required this.parkingName,
     required this.parkingAddress,
     required this.points,
+    this.path = const [],
+    this.pathSource,
   });
 
   final int number;
@@ -55,6 +59,12 @@ class Tour {
   final String parkingName;
   final String parkingAddress;
   final List<TourPoint> points;
+
+  /// The walked way as (lat, lon), from the published tour (komoot) or routed along OSM foot paths. Empty = unknown.
+  final List<(double, double)> path;
+
+  /// 'komoot' (exact published route) or 'osm' (routed through the points).
+  final String? pathSource;
 
   /// Id used in the Merkliste (shares the table with saved places).
   String get savedId => 'tour:$number';
@@ -100,6 +110,8 @@ class Tour {
       parkingName: (parking['name'] as String?) ?? '',
       parkingAddress: (parking['address'] as String?) ?? '',
       points: [for (final w in (j['waypoints'] as List? ?? const [])) TourPoint.fromJson((w as Map).cast())],
+      path: decodePath(j['path'] as String?),
+      pathSource: j['pathSource'] as String?,
     );
   }
 
@@ -107,5 +119,12 @@ class Tour {
     final str = await (bundle ?? rootBundle).loadString('assets/tours/tours.json');
     return [for (final t in jsonDecode(str) as List) Tour.fromJson((t as Map).cast())]
       ..sort((a, b) => a.number.compareTo(b.number));
+  }
+
+  /// Polyline string (1e-5 degrees, longitude first, as in the region assets) to (lat, lon).
+  static List<(double, double)> decodePath(String? s) {
+    if (s == null || s.isEmpty) return const [];
+    final ll = Polyline.decodeLonLat(s, 1e5);
+    return [for (var i = 0; i + 1 < ll.length; i += 2) (ll[i + 1], ll[i])];
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roamly/features/tours/tour.dart';
@@ -42,6 +43,30 @@ void main() {
       for (final p in t.located) {
         expect(p.lat, inInclusiveRange(50.2, 51.7), reason: '${t.number} ${p.name}');
         expect(p.lon, inInclusiveRange(9.8, 12.7), reason: '${t.number} ${p.name}');
+      }
+    }
+  });
+
+  test('real ways: decoded inside Thüringen, komoot ways match the card length', () {
+    final list = [
+      for (final j in jsonDecode(File('assets/tours/tours.json').readAsStringSync()) as List)
+        Tour.fromJson((j as Map).cast()),
+    ];
+    final withWay = list.where((t) => t.path.length > 10).toList();
+    expect(withWay.length, greaterThan(20));
+    for (final t in withWay) {
+      for (final (lat, lon) in t.path) {
+        expect(lat, inInclusiveRange(50.2, 51.7));
+        expect(lon, inInclusiveRange(9.8, 12.7));
+      }
+      if (t.pathSource == 'komoot' && t.distanceKm > 0) {
+        var m = 0.0;
+        for (var i = 1; i < t.path.length; i++) {
+          final (a, b) = (t.path[i - 1], t.path[i]);
+          final dy = (b.$1 - a.$1) * 111320, dx = (b.$2 - a.$2) * 111320 * 0.633;
+          m += math.sqrt(dx * dx + dy * dy);
+        }
+        expect(m / 1000, closeTo(t.distanceKm, t.distanceKm * 0.05), reason: 'tour ${t.number}');
       }
     }
   });

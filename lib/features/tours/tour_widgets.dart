@@ -245,10 +245,11 @@ class TourCard extends ConsumerWidget {
                           ),
                         ],
                         const SizedBox(height: 8),
-                        Text(
-                          'Die gestrichelte Linie verbindet die Punkte nur der Reihe nach – sie zeigt nicht den genauen Weg.',
-                          style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-                        ),
+                        Text(switch (t.pathSource) {
+                          'komoot' => 'Die rote Linie ist der veröffentlichte Wegverlauf der Tour.',
+                          'osm' => 'Die rote Linie folgt den OpenStreetMap-Wegen durch die Tourpunkte.',
+                          _ => 'Die gestrichelte Linie verbindet die Punkte nur der Reihe nach – sie zeigt nicht den genauen Weg.',
+                        }, style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
                       ],
                     ),
                   ),
