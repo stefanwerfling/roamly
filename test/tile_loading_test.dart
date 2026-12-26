@@ -41,4 +41,37 @@ void main() {
     expect(requested.first, '112_508', reason: 'the tile under the view centre loads first');
     expect(requested.length, lessThanOrEqualTo(3), reason: 'at most 3 tiles load at once');
   });
+
+  testWidgets('track detail: fit queued before the map has a size still loads the tiles under the hike', (tester) async {
+    final repo = RegionRepository();
+    final region = (await tester.runAsync(() async => repo.load((await repo.regions()).first)))!;
+    final requested = <String>[];
+    final controller = MapController();
+    // like TrackDetailScreen: fit is called in build, before the map is laid out
+    final tonndorf = region.projection.project(50.89426, 11.21049);
+    controller.fit(Rect.fromCenter(center: tonndorf, width: 4, height: 3), maxScale: 60, animate: false);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: SizedBox(
+          width: 400,
+          height: 320,
+          child: RoamlyMap(
+            region: region,
+            controller: controller,
+            places: const [],
+            loadPlan: (_) => Completer<TownPlan>().future,
+            loadTile: (key) {
+              requested.add(key);
+              return Completer<TownPlan>().future;
+            },
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump();
+    expect(controller.scale, lessThanOrEqualTo(60), reason: 'maxScale applies to a queued fit too');
+    expect(requested, contains('112_508'));
+  });
 }

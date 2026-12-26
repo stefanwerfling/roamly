@@ -25,7 +25,9 @@ class PhotoViewer extends ConsumerStatefulWidget {
 }
 
 class _PhotoViewerState extends ConsumerState<PhotoViewer> {
-  late final PageController _page = PageController(initialPage: widget.args.index.clamp(0, widget.args.photos.length - 1));
+  late final PageController _page = PageController(
+    initialPage: widget.args.index.clamp(0, widget.args.photos.length - 1),
+  );
   late List<Photo> _photos = widget.args.photos;
   late int _index = widget.args.index.clamp(0, widget.args.photos.length - 1);
 
@@ -86,8 +88,15 @@ class _PhotoViewerState extends ConsumerState<PhotoViewer> {
         foregroundColor: Colors.white,
         title: Text('${_index + 1} / ${_photos.length}'),
         actions: [
-          IconButton(tooltip: 'Bildunterschrift', icon: const Icon(Icons.edit_outlined), onPressed: () => _caption(cur)),
-          IconButton(tooltip: 'Löschen', icon: const Icon(Icons.delete_outline), onPressed: () => _delete(cur)),
+          // the partner's photos belong to the partner: only they can change or delete them
+          if (cur.isMine) ...[
+            IconButton(
+              tooltip: 'Bildunterschrift',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => _caption(cur),
+            ),
+            IconButton(tooltip: 'Löschen', icon: const Icon(Icons.delete_outline), onPressed: () => _delete(cur)),
+          ],
         ],
       ),
       body: Stack(

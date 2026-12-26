@@ -223,112 +223,115 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
     final style = dark ? MapStyle.darkStyle : MapStyle.light;
     final c = widget.controller;
     final metre = widget.region.projection.unitsPerMetre;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final size = box.biggest;
-        WidgetsBinding.instance.addPostFrameCallback((_) => c.setSize(size));
-        return Listener(
-          onPointerSignal: (e) {
-            if (e is PointerScrollEvent) c.zoomAt(e.localPosition, math.pow(0.998, e.scrollDelta.dy).toDouble());
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: _onTapUp,
-            onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
-            onDoubleTap: () {
-              final at = _doubleTapAt ?? size.center(Offset.zero);
-              final target = c.toWorld(at);
-              final s1 = c.scale * 2;
-              // keep the tapped point under the finger
-              final centre = target - (at - size.center(Offset.zero)) / s1;
-              c.animateTo(center: centre, scale: s1, duration: const Duration(milliseconds: 300));
+    // labels near the edge must not spill onto neighbouring widgets (e.g. in the track detail)
+    return ClipRect(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = box.biggest;
+          WidgetsBinding.instance.addPostFrameCallback((_) => c.setSize(size));
+          return Listener(
+            onPointerSignal: (e) {
+              if (e is PointerScrollEvent) c.zoomAt(e.localPosition, math.pow(0.998, e.scrollDelta.dy).toDouble());
             },
-            onScaleStart: (d) {
-              c.stopAnimation();
-              _startScale = c.scale;
-              _lastFocal = d.localFocalPoint;
-            },
-            onScaleUpdate: (d) {
-              final delta = d.localFocalPoint - _lastFocal;
-              _lastFocal = d.localFocalPoint;
-              if (d.pointerCount > 1 || d.scale != 1) {
-                final target = _startScale * d.scale;
-                c.zoomAt(d.localFocalPoint, target / c.scale);
-              }
-              c.panBy(delta);
-            },
-            onScaleEnd: (d) {
-              if (d.pointerCount == 0) c.fling(d.velocity.pixelsPerSecond);
-            },
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                RepaintBoundary(
-                  child: CustomPaint(
-                    painter: BaseLayerPainter(
-                      c,
-                      paths: _paths,
-                      style: style,
-                      layers: widget.layers,
-                      tiles: _tileList,
-                      hasDetail: widget.loadTile != null && widget.region.tileKeys.isNotEmpty,
-                      metre: metre,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: _onTapUp,
+              onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
+              onDoubleTap: () {
+                final at = _doubleTapAt ?? size.center(Offset.zero);
+                final target = c.toWorld(at);
+                final s1 = c.scale * 2;
+                // keep the tapped point under the finger
+                final centre = target - (at - size.center(Offset.zero)) / s1;
+                c.animateTo(center: centre, scale: s1, duration: const Duration(milliseconds: 300));
+              },
+              onScaleStart: (d) {
+                c.stopAnimation();
+                _startScale = c.scale;
+                _lastFocal = d.localFocalPoint;
+              },
+              onScaleUpdate: (d) {
+                final delta = d.localFocalPoint - _lastFocal;
+                _lastFocal = d.localFocalPoint;
+                if (d.pointerCount > 1 || d.scale != 1) {
+                  final target = _startScale * d.scale;
+                  c.zoomAt(d.localFocalPoint, target / c.scale);
+                }
+                c.panBy(delta);
+              },
+              onScaleEnd: (d) {
+                if (d.pointerCount == 0) c.fling(d.velocity.pixelsPerSecond);
+              },
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      painter: BaseLayerPainter(
+                        c,
+                        paths: _paths,
+                        style: style,
+                        layers: widget.layers,
+                        tiles: _tileList,
+                        hasDetail: widget.loadTile != null && widget.region.tileKeys.isNotEmpty,
+                        metre: metre,
+                      ),
                     ),
                   ),
-                ),
-                RepaintBoundary(
-                  child: CustomPaint(
-                    painter: PlanLayerPainter(c, plans: _planList, style: style, metre: metre),
-                  ),
-                ),
-                RepaintBoundary(
-                  child: CustomPaint(
-                    painter: TrailLayerPainter(
-                      c,
-                      paths: _paths,
-                      style: style,
-                      showAll: widget.layers.trails,
-                      selected: widget.selectedTrailId,
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      painter: PlanLayerPainter(c, plans: _planList, style: style, metre: metre),
                     ),
                   ),
-                ),
-                RepaintBoundary(
-                  child: CustomPaint(
-                    painter: TrackLayerPainter(c, tracks: widget.tracks, style: style),
-                  ),
-                ),
-                RepaintBoundary(
-                  child: CustomPaint(
-                    painter: MarkerLayerPainter(
-                      camera: c,
-                      places: widget.places,
-                      categories: widget.region.categoryById,
-                      style: style,
-                      cache: _markers,
-                      selected: widget.selectedPlaceId,
-                      saved: widget.saved,
-                      villages: widget.region.villages,
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      painter: TrailLayerPainter(
+                        c,
+                        paths: _paths,
+                        style: style,
+                        showAll: widget.layers.trails,
+                        selected: widget.selectedTrailId,
+                      ),
                     ),
                   ),
-                ),
-                if (widget.photos.isNotEmpty)
-                  _PhotoLayer(controller: c, photos: widget.photos, onTap: widget.onPhotosTap),
-                RepaintBoundary(
-                  child: CustomPaint(
-                    painter: LocationLayerPainter(
-                      camera: c,
-                      style: style,
-                      world: widget.location,
-                      accuracyWorld: widget.locationAccuracyM * metre,
-                      heading: widget.heading,
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      painter: TrackLayerPainter(c, tracks: widget.tracks, style: style),
                     ),
                   ),
-                ),
-              ],
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      painter: MarkerLayerPainter(
+                        camera: c,
+                        places: widget.places,
+                        categories: widget.region.categoryById,
+                        style: style,
+                        cache: _markers,
+                        selected: widget.selectedPlaceId,
+                        saved: widget.saved,
+                        villages: widget.region.villages,
+                      ),
+                    ),
+                  ),
+                  if (widget.photos.isNotEmpty)
+                    _PhotoLayer(controller: c, photos: widget.photos, onTap: widget.onPhotosTap),
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      painter: LocationLayerPainter(
+                        camera: c,
+                        style: style,
+                        world: widget.location,
+                        accuracyWorld: widget.locationAccuracyM * metre,
+                        heading: widget.heading,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

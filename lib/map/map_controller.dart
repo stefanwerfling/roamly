@@ -24,6 +24,7 @@ class MapController extends ChangeNotifier {
   /// Set by the map when it knows the world bounds; until then fits are queued.
   Rect? _pendingFit;
   EdgeInsets _pendingPadding = EdgeInsets.zero;
+  double? _pendingMaxScale;
 
   Offset get center => _center;
   double get scale => _scale;
@@ -52,7 +53,7 @@ class MapController extends ChangeNotifier {
     if (first && _pendingFit != null) {
       final r = _pendingFit!;
       _pendingFit = null;
-      fit(r, padding: _pendingPadding, animate: false);
+      fit(r, padding: _pendingPadding, maxScale: _pendingMaxScale, animate: false);
       return;
     }
     if (!first) notifyListeners();
@@ -131,6 +132,7 @@ class MapController extends ChangeNotifier {
     if (_size == Size.zero) {
       _pendingFit = world;
       _pendingPadding = padding;
+      _pendingMaxScale = maxScale;
       return;
     }
     final w = math.max(1.0, _size.width - padding.horizontal), h = math.max(1.0, _size.height - padding.vertical);
