@@ -164,17 +164,27 @@ class PhotoService {
   /// usually much later (and it is in the gallery already anyway).
   static bool takenInApp(Photo p) => p.createdAt.difference(p.takenAt).abs() < const Duration(minutes: 3);
 
-  /// Copies own camera photos taken before photos went to the gallery into DCIM/Roamly. Copies only: the app keeps
+  /// Copies own camera photos taken before photos went to the gallery, and the partner's photos, into DCIM/Roamly. Copies only: the app keeps
   /// its file, nothing is deleted. A photo counts as done only after the gallery accepted it, so a failure is
   /// retried on the next start. Returns how many were copied.
-  Future<int> exportOldToGallery() async {
+  Future<int> exportOldToGallery() {
+    // one run at a time (start-up and after a partner sync): no photo is copied twice
+    final run = _exportChain.then((_) => _exportOld());
+    _exportChain = run.then((_) {}, onError: (Object _) {});
+    return run;
+  }
+
+  Future<void> _exportChain = Future.value();
+
+  Future<int> _exportOld() async {
     if (!Platform.isAndroid) return 0;
     final done = await _exported();
     final checked = <String>{};
     var copied = 0;
     for (final ph in await _repo.all()) {
-      if (!ph.isMine || ph.deletedAt != null || done.contains(ph.id)) continue;
-      if (!takenInApp(ph)) {
+      if (ph.deletedAt != null || done.contains(ph.id)) continue;
+      // own gallery imports are in the gallery already; the partner's photos never are on this phone
+      if (ph.isMine && !takenInApp(ph)) {
         checked.add(ph.id); // gallery import: nothing to do
         continue;
       }

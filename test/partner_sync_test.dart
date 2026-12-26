@@ -70,7 +70,9 @@ class Phone {
     docsDir: dir.path,
     discovery: discovery,
     minSyncInterval: Duration.zero,
+    onPhotosImported: () async => galleryRuns++,
   );
+  int galleryRuns = 0;
 
   Peer get asPeer => Peer(
     userId: discovery.userId!,
@@ -207,6 +209,7 @@ void main() {
     }
     expect(await stefan.photos.byId('a-other'), isNull);
     expect(stefan.sync.pending, isEmpty);
+    expect(stefan.galleryRuns, greaterThan(0), reason: 'received photos go to the gallery too');
 
     // Anna's side recognises the same hike with the same id
     await anna.sync.syncWith((await anna.contacts.byId(stefan.discovery.userId!))!, stefan.asPeer, force: true);

@@ -35,7 +35,9 @@ final savedPlaceRepositoryProvider = Provider<SavedPlaceRepository>(
 );
 
 /// Local-only for now; swap for a real implementation once a backend exists.
-final contactRepositoryProvider = Provider<ContactRepository>((ref) => DriftContactRepository(ref.watch(databaseProvider)));
+final contactRepositoryProvider = Provider<ContactRepository>(
+  (ref) => DriftContactRepository(ref.watch(databaseProvider)),
+);
 final identityServiceProvider = Provider<IdentityService>((ref) => IdentityService(const SecureSecretStore()));
 
 /// Partner sync on the local network (started/stopped with the app's visibility by the home shell).
@@ -46,6 +48,7 @@ final partnerSyncProvider = Provider<PartnerSync>((ref) {
     tracks: ref.watch(trackRepositoryProvider),
     photos: ref.watch(photoRepositoryProvider),
     docsDir: AppPaths.instance.docs,
+    onPhotosImported: () => ref.read(photoServiceProvider).exportOldToGallery(),
   );
   ref.onDispose(sync.dispose);
   return sync;

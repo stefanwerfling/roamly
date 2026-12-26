@@ -42,6 +42,7 @@ class PartnerSync extends ChangeNotifier implements LanHost, SyncService {
     this.matcher = const HikeMatcher(),
     this.firstSyncWindow = const Duration(days: 60),
     this.minSyncInterval = const Duration(minutes: 2),
+    this.onPhotosImported,
   }) : discovery = discovery ?? BonsoirPeerDiscovery();
 
   final IdentityService identities;
@@ -55,6 +56,9 @@ class PartnerSync extends ChangeNotifier implements LanHost, SyncService {
   final HikeMatcher matcher;
   final Duration firstSyncWindow;
   final Duration minSyncInterval;
+
+  /// Called after a sync brought new photos (the app copies them into the gallery).
+  final Future<void> Function()? onPhotosImported;
 
   late final LanServer _server = LanServer(this);
   StreamSubscription<List<Peer>>? _peerSub;
@@ -435,6 +439,7 @@ class PartnerSync extends ChangeNotifier implements LanHost, SyncService {
         fresh.copyWith(lastSeenAt: DateTime.now(), lastSyncAt: undecided.isEmpty ? started : fresh.lastSyncAt),
       );
       _lastSync = DateTime.now();
+      if (pulled > 0) unawaited(onPhotosImported?.call().catchError((Object _) {}));
       _lastError = null;
     } catch (e) {
       _lastError = 'Abgleich mit ${contact.name} fehlgeschlagen: ${e is LanException ? e.message : e}';
