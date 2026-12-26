@@ -14,10 +14,10 @@ import '../places/map_screen.dart' show showLocationDenied;
 import 'pocket_mode.dart';
 
 /// Starts a recording (optionally at a destination) and explains a denied permission.
-Future<void> startHike(BuildContext context, WidgetRef ref, {Place? place}) async {
+Future<void> startHike(BuildContext context, WidgetRef ref, {Place? place, String? name}) async {
   final access = await ref
       .read(trackingProvider.notifier)
-      .start(name: place == null ? null : 'Wanderung: ${place.name}', placeId: place?.id);
+      .start(name: name ?? (place == null ? null : 'Wanderung: ${place.name}'), placeId: place?.id);
   if (!context.mounted) return;
   if (access != LocationAccess.granted) {
     showLocationDenied(context, access, ref);

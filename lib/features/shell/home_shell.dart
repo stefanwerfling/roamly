@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../partner/partner_screen.dart';
 import '../places/map_screen.dart';
 import '../places/saved_screen.dart';
+import '../tours/tours_screen.dart';
 import '../tracking/tracks_screen.dart';
 
 class HomeTabNotifier extends Notifier<int> {
@@ -86,13 +87,18 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             ],
           );
         },
-        child: IndexedStack(index: tab, children: const [MapScreen(), SavedScreen(), TracksScreen()]),
+        child: IndexedStack(index: tab, children: const [MapScreen(), ToursScreen(), SavedScreen(), TracksScreen()]),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: ref.read(homeTabProvider.notifier).go,
         destinations: [
           const NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: 'Karte'),
+          const NavigationDestination(
+            icon: Icon(Icons.signpost_outlined),
+            selectedIcon: Icon(Icons.signpost),
+            label: 'Touren',
+          ),
           NavigationDestination(
             icon: Badge(isLabelVisible: saved > 0, label: Text('$saved'), child: const Icon(Icons.bookmark_border)),
             selectedIcon: Badge(isLabelVisible: saved > 0, label: Text('$saved'), child: const Icon(Icons.bookmark)),

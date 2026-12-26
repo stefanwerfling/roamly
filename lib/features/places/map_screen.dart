@@ -15,6 +15,10 @@ import '../../services/app_paths.dart';
 import '../../services/location_service.dart';
 import '../photos/photo_viewer.dart';
 import '../settings/layers_sheet.dart';
+import '../tours/tour.dart';
+import '../tours/tour_overlay.dart';
+import '../tours/tour_widgets.dart';
+import '../tours/tours_state.dart';
 import '../tracking/tracking_panel.dart';
 import 'category_icon.dart';
 import 'filter_sheet.dart';
@@ -155,6 +159,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       final p = id == null ? null : ref.read(regionProvider).value?.placeById[id];
       if (p != null) _flyTo(p);
     });
+    ref.listen(selectedTourProvider, (_, n) {
+      final region = ref.read(regionProvider).value;
+      final tour = _tourOf(n);
+      final b = tour == null || region == null ? null : tourBounds(tour, region);
+      // room for the search bar above and the tour card below
+      if (b != null) {
+        ref
+            .read(mapControllerProvider)
+            .fit(b, padding: EdgeInsets.fromLTRB(40, 110, 40, MediaQuery.sizeOf(context).height * 0.42), maxScale: 40);
+      }
+    });
     return regionAsync.when(
       loading: () => const Center(
         child: Column(
@@ -169,6 +184,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
+  Tour? _tourOf(int? n) {
+    if (n == null) return null;
+    for (final t in ref.read(toursProvider).value ?? const <Tour>[]) {
+      if (t.number == n) return t;
+    }
+    return null;
+  }
+
   Widget _buildMap(RegionData region) {
     final controller = ref.watch(mapControllerProvider);
     if (!_fitted) {
@@ -178,6 +201,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final places = ref.watch(filteredPlacesProvider);
     final selectedId = ref.watch(selectedPlaceIdProvider);
     final selected = selectedId == null ? null : region.placeById[selectedId];
+    ref.watch(toursProvider);
+    final tour = _tourOf(ref.watch(selectedTourProvider));
     final saved = ref.watch(savedIdsProvider);
     final settings = ref.watch(mapSettingsProvider);
     final tracking = ref.watch(trackingProvider);
@@ -221,6 +246,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             context.push('/photos', extra: PhotoViewerArgs(all, 0));
           },
         ),
+        if (tour != null) TourOverlay(tour: tour, region: region, controller: controller),
         // map buttons
         Positioned(
           right: 12 + MediaQuery.paddingOf(context).right,
@@ -263,6 +289,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 ? const SizedBox.shrink(key: ValueKey('typing'))
                 : selected != null
                 ? PlaceCard(key: ValueKey(selected.id), place: selected, region: region)
+                : tour != null
+                ? TourCard(key: ValueKey('tour-${tour.number}'), tour: tour)
                 : tracking.active
                 ? const TrackingPanel(key: ValueKey('tracking'))
                 : Padding(

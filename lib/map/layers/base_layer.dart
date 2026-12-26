@@ -188,10 +188,10 @@ class BaseLayerPainter extends WorldPainter {
     final forest = _fill(_a(st.cForest, a)), water = _fill(_a(st.cWater, a));
     for (final t in tiles) {
       if (!t.plan.bounds.overlaps(vp)) continue;
-      t.fills['settlement']!.draw(canvas, vp, settlement);
-      t.fills['green']!.draw(canvas, vp, green);
-      t.fills['forest']!.draw(canvas, vp, forest);
-      t.fills['water']!.draw(canvas, vp, water);
+      t.fill('settlement').draw(canvas, vp, settlement);
+      t.fill('green').draw(canvas, vp, green);
+      t.fill('forest').draw(canvas, vp, forest);
+      t.fill('water').draw(canvas, vp, water);
     }
   }
 
@@ -208,27 +208,27 @@ class BaseLayerPainter extends WorldPainter {
     ];
     final stream = _stroke(_a(st.cWater, aa), w(2.5, 0.7));
     for (final t in visible) {
-      t.lines['stream']!.draw(canvas, vp, stream);
+      t.line('stream').draw(canvas, vp, stream);
     }
     if (ap > 0) {
       final foot = _stroke(_a(st.cFoot, ap * 0.9), w(1.5, 0.9));
       for (final t in visible) {
-        t.lines['path']!.draw(canvas, vp, foot);
+        t.line('path').draw(canvas, vp, foot);
       }
     }
     if (at > 0) {
       final track = _stroke(_a(st.cTrack, at), w(2.5, 1.0));
       for (final t in visible) {
-        t.lines['track']!.draw(canvas, vp, track);
+        t.line('track').draw(canvas, vp, track);
       }
     }
     if (ar > 0) {
       final cas = _stroke(_a(st.cCase, ar), w(8, 1.8)), fill = _stroke(_a(st.cMinor, ar), w(6, 1.0));
       for (final t in visible) {
-        t.lines['minor']!.draw(canvas, vp, cas);
+        t.line('minor').draw(canvas, vp, cas);
       }
       for (final t in visible) {
-        t.lines['minor']!.draw(canvas, vp, fill);
+        t.line('minor').draw(canvas, vp, fill);
       }
     }
   }
@@ -276,31 +276,54 @@ class TrailLayerPainter extends WorldPainter {
 }
 
 /// Paths of one town plan.
+/// The `Path`s of one town plan or detail tile, built a layer at a time ([step]) so a burst of loaded tiles never
+/// blocks the UI thread: building all layers of a dense tile at once takes far longer than a frame.
 class PlanPaths {
-  PlanPaths(this.plan)
-    : fills = {
-        for (final k in const ['settlement', 'forest', 'green', 'cemetery', 'pitch', 'water', 'building'])
-          k: TiledPath(plan.layers[k] ?? Shape(const []), cell: 4, close: true),
-      },
-      lines = {
-        for (final k in const [
-          'river',
-          'stream',
-          'track',
-          'path',
-          'minor',
-          'pedestrian',
-          'major',
-          'tram',
-          'rail',
-          'wall',
-        ])
-          k: TiledPath(plan.layers[k] ?? Shape(const []), cell: 4),
-      };
+  PlanPaths(this.plan, {this.fillKeys = allFills, this.lineKeys = allLines});
+
+  /// Only what the detail-tile painter draws (no buildings, rails, …).
+  PlanPaths.detail(TownPlan plan)
+    : this(
+        plan,
+        fillKeys: const ['settlement', 'green', 'forest', 'water'],
+        lineKeys: const ['stream', 'path', 'track', 'minor'],
+      );
+
+  static const allFills = ['settlement', 'forest', 'green', 'cemetery', 'pitch', 'water', 'building'];
+  static const allLines = ['river', 'stream', 'track', 'path', 'minor', 'pedestrian', 'major', 'tram', 'rail', 'wall'];
+  static final _empty = TiledPath(Shape(const []));
 
   final TownPlan plan;
-  final Map<String, TiledPath> fills;
-  final Map<String, TiledPath> lines;
+  final List<String> fillKeys, lineKeys;
+  final _fills = <String, TiledPath>{};
+  final _lines = <String, TiledPath>{};
+  int _next = 0;
+
+  /// Layers not built yet are drawn as empty.
+  TiledPath fill(String k) => _fills[k] ?? _empty;
+  TiledPath line(String k) => _lines[k] ?? _empty;
+
+  bool get ready => _next >= fillKeys.length + lineKeys.length;
+
+  /// Builds the next layer; false when everything is built.
+  bool step() {
+    if (ready) return false;
+    final i = _next++;
+    if (i < fillKeys.length) {
+      final k = fillKeys[i];
+      _fills[k] = TiledPath(plan.layers[k] ?? Shape(const []), cell: 4, close: true);
+    } else {
+      final k = lineKeys[i - fillKeys.length];
+      _lines[k] = TiledPath(plan.layers[k] ?? Shape(const []), cell: 4);
+    }
+    return !ready;
+  }
+
+  /// Builds everything at once (tests, small plans).
+  PlanPaths buildAll() {
+    while (step()) {}
+    return this;
+  }
 }
 
 class PlanLayerPainter extends WorldPainter {
@@ -324,29 +347,29 @@ class PlanLayerPainter extends WorldPainter {
       Paint l(Color c, double width) => _stroke(_a(c, a), width);
       for (final p in plans) {
         if (!p.plan.bounds.overlaps(vp)) continue;
-        final F = p.fills, L = p.lines;
-        F['forest']!.draw(canvas, vp, f(st.cForest));
-        F['green']!.draw(canvas, vp, f(st.cGreen));
-        F['cemetery']!.draw(canvas, vp, f(st.cCemetery));
-        F['pitch']!.draw(canvas, vp, f(st.cPitch));
-        F['water']!.draw(canvas, vp, f(st.cWater));
-        L['river']!.draw(canvas, vp, l(st.cWater, w(12, 1.6)));
-        L['stream']!.draw(canvas, vp, l(st.cWater, w(3, 0.8)));
-        if (s > 22) L['path']!.draw(canvas, vp, l(st.cPath, w(1.2, 0.6)));
-        L['minor']!.draw(canvas, vp, l(st.cCase, w(9.5, 1.8)));
-        L['pedestrian']!.draw(canvas, vp, l(st.cCase, w(8.5, 1.6)));
-        L['major']!.draw(canvas, vp, l(st.cMajorCase, w(15, 2.6)));
-        L['minor']!.draw(canvas, vp, l(st.cMinor, w(7.5, 1.1)));
-        L['pedestrian']!.draw(canvas, vp, l(st.cPed, w(6.5, 1)));
-        L['major']!.draw(canvas, vp, l(st.cMajor, w(12, 1.8)));
-        L['tram']!.draw(canvas, vp, l(st.cTram, w(1.2, 0.8)));
-        L['rail']!.draw(canvas, vp, l(st.cRail, w(3, 1.4)));
+
+        p.fill('forest').draw(canvas, vp, f(st.cForest));
+        p.fill('green').draw(canvas, vp, f(st.cGreen));
+        p.fill('cemetery').draw(canvas, vp, f(st.cCemetery));
+        p.fill('pitch').draw(canvas, vp, f(st.cPitch));
+        p.fill('water').draw(canvas, vp, f(st.cWater));
+        p.line('river').draw(canvas, vp, l(st.cWater, w(12, 1.6)));
+        p.line('stream').draw(canvas, vp, l(st.cWater, w(3, 0.8)));
+        if (s > 22) p.line('path').draw(canvas, vp, l(st.cPath, w(1.2, 0.6)));
+        p.line('minor').draw(canvas, vp, l(st.cCase, w(9.5, 1.8)));
+        p.line('pedestrian').draw(canvas, vp, l(st.cCase, w(8.5, 1.6)));
+        p.line('major').draw(canvas, vp, l(st.cMajorCase, w(15, 2.6)));
+        p.line('minor').draw(canvas, vp, l(st.cMinor, w(7.5, 1.1)));
+        p.line('pedestrian').draw(canvas, vp, l(st.cPed, w(6.5, 1)));
+        p.line('major').draw(canvas, vp, l(st.cMajor, w(12, 1.8)));
+        p.line('tram').draw(canvas, vp, l(st.cTram, w(1.2, 0.8)));
+        p.line('rail').draw(canvas, vp, l(st.cRail, w(3, 1.4)));
         final ba = _clamp01((s - 11) / 6);
         if (ba > 0) {
-          F['building']!.draw(canvas, vp, _fill(_a(st.cBuilding, a * ba)));
-          if (s > 30) F['building']!.draw(canvas, vp, _stroke(_a(st.cBuildingLine, a * ba), 0.7 * u));
+          p.fill('building').draw(canvas, vp, _fill(_a(st.cBuilding, a * ba)));
+          if (s > 30) p.fill('building').draw(canvas, vp, _stroke(_a(st.cBuildingLine, a * ba), 0.7 * u));
         }
-        L['wall']!.draw(canvas, vp, l(st.cWall, w(3.5, 2)));
+        p.line('wall').draw(canvas, vp, l(st.cWall, w(3.5, 2)));
       }
     });
   }

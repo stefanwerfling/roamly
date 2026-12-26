@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -77,6 +78,44 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
   final _tiles = <String, PlanPaths>{};
   final _tileLoading = <String>{};
   List<PlanPaths> _tileList = const [];
+
+  /// Plans/tiles whose paths are still being built, a few milliseconds per turn of the event loop.
+  final _building = <PlanPaths>[];
+  Timer? _buildTimer;
+
+  void _queueBuild(PlanPaths p) {
+    _building.add(p);
+    _buildTimer ??= Timer(Duration.zero, _buildSome);
+  }
+
+  void _buildSome() {
+    _buildTimer = null;
+    if (!mounted) return;
+    final centre = widget.controller.center;
+    final vp = widget.controller.viewport;
+    // what is on screen first, then the nearest
+    _building
+      ..removeWhere((p) => !_plans.containsValue(p) && !_tiles.containsValue(p))
+      ..sort((a, b) {
+        final va = a.plan.bounds.overlaps(vp), vb = b.plan.bounds.overlaps(vp);
+        if (va != vb) return va ? -1 : 1;
+        return (a.plan.bounds.center - centre).distance.compareTo((b.plan.bounds.center - centre).distance);
+      });
+    final sw = Stopwatch()..start();
+    var changed = false;
+    while (_building.isNotEmpty && sw.elapsedMilliseconds < 6) {
+      if (!_building.first.step()) _building.removeAt(0);
+      changed = true;
+    }
+    if (changed) {
+      setState(() {
+        _tileList = _tiles.values.toList();
+        _planList = _plans.values.toList();
+      });
+    }
+    if (_building.isNotEmpty) _buildTimer = Timer(const Duration(milliseconds: 4), _buildSome);
+  }
+
   double _startScale = 1;
   Offset _lastFocal = Offset.zero;
   Offset? _doubleTapAt;
@@ -117,6 +156,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _buildTimer?.cancel();
     widget.controller
       ..removeListener(_watchPlans)
       ..detach(this);
@@ -160,7 +200,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
           .then((tile) {
             if (!mounted) return;
             setState(() {
-              _tiles[key] = PlanPaths(tile);
+              _queueBuild(_tiles[key] = PlanPaths.detail(tile));
               if (_tiles.length > _maxTiles) {
                 final now = proj.unproject(widget.controller.center);
                 final far = _tiles.keys.toList()..sort((a, b) => _tileDist(b, now).compareTo(_tileDist(a, now)));
@@ -201,7 +241,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
           .then((plan) {
             if (!mounted) return;
             setState(() {
-              _plans[ref.id] = PlanPaths(plan);
+              _queueBuild(_plans[ref.id] = PlanPaths(plan));
               while (_plans.length > 4) {
                 // drop the one farthest from the view centre
                 final centre = widget.controller.center;

@@ -88,6 +88,7 @@ flutter:
     - assets/regions/de-th/
     - assets/regions/de-th/plans/
     - assets/regions/de-th/tiles/
+    - assets/tours/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
