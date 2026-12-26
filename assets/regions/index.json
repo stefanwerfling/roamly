@@ -17,7 +17,9 @@
    "base": "assets/regions/de-th/base.json",
    "places": "assets/regions/de-th/places.json",
    "categories": "assets/regions/de-th/categories.json",
-   "plans": "assets/regions/de-th/plans/"
+   "plans": "assets/regions/de-th/plans/",
+   "tiles": "assets/regions/de-th/tiles/",
+   "villages": "assets/regions/de-th/villages.json"
   }
  ]
 }

@@ -79,11 +79,11 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await customStatement('CREATE INDEX track_points_track ON track_points (track_id, seq)');
-          await customStatement('CREATE INDEX photos_track ON photos (track_id)');
-        },
-        beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
-      );
+    onCreate: (m) async {
+      await m.createAll();
+      await customStatement('CREATE INDEX track_points_track ON track_points (track_id, seq)');
+      await customStatement('CREATE INDEX photos_track ON photos (track_id)');
+    },
+    beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
+  );
 }

@@ -17,9 +17,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -28,9 +26,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -39,9 +35,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta('deletedAt');
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
     'deleted_at',
@@ -50,9 +44,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
-    'syncStatus',
-  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta('syncStatus');
   @override
   late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
     'sync_status',
@@ -62,9 +54,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant('local'),
   );
-  static const VerificationMeta _remoteRevisionMeta = const VerificationMeta(
-    'remoteRevision',
-  );
+  static const VerificationMeta _remoteRevisionMeta = const VerificationMeta('remoteRevision');
   @override
   late final GeneratedColumn<String> remoteRevision = GeneratedColumn<String>(
     'remote_revision',
@@ -82,9 +72,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _startedAtMeta = const VerificationMeta(
-    'startedAt',
-  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
   @override
   late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
     'started_at',
@@ -93,9 +81,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _endedAtMeta = const VerificationMeta(
-    'endedAt',
-  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta('endedAt');
   @override
   late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
     'ended_at',
@@ -113,9 +99,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _distanceMMeta = const VerificationMeta(
-    'distanceM',
-  );
+  static const VerificationMeta _distanceMMeta = const VerificationMeta('distanceM');
   @override
   late final GeneratedColumn<double> distanceM = GeneratedColumn<double>(
     'distance_m',
@@ -125,9 +109,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _ascentMMeta = const VerificationMeta(
-    'ascentM',
-  );
+  static const VerificationMeta _ascentMMeta = const VerificationMeta('ascentM');
   @override
   late final GeneratedColumn<double> ascentM = GeneratedColumn<double>(
     'ascent_m',
@@ -137,9 +119,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _descentMMeta = const VerificationMeta(
-    'descentM',
-  );
+  static const VerificationMeta _descentMMeta = const VerificationMeta('descentM');
   @override
   late final GeneratedColumn<double> descentM = GeneratedColumn<double>(
     'descent_m',
@@ -149,9 +129,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _movingSMeta = const VerificationMeta(
-    'movingS',
-  );
+  static const VerificationMeta _movingSMeta = const VerificationMeta('movingS');
   @override
   late final GeneratedColumn<int> movingS = GeneratedColumn<int>(
     'moving_s',
@@ -161,9 +139,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _placeIdMeta = const VerificationMeta(
-    'placeId',
-  );
+  static const VerificationMeta _placeIdMeta = const VerificationMeta('placeId');
   @override
   late final GeneratedColumn<String> placeId = GeneratedColumn<String>(
     'place_id',
@@ -172,9 +148,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _regionIdMeta = const VerificationMeta(
-    'regionId',
-  );
+  static const VerificationMeta _regionIdMeta = const VerificationMeta('regionId');
   @override
   late final GeneratedColumn<String> regionId = GeneratedColumn<String>(
     'region_id',
@@ -218,10 +192,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
   String get actualTableName => $name;
   static const String $name = 'tracks';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<TrackRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<TrackRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -230,113 +201,65 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
       context.missing(_idMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
+      context.handle(_deletedAtMeta, deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
     }
     if (data.containsKey('sync_status')) {
-      context.handle(
-        _syncStatusMeta,
-        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
-      );
+      context.handle(_syncStatusMeta, syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta));
     }
     if (data.containsKey('remote_revision')) {
       context.handle(
         _remoteRevisionMeta,
-        remoteRevision.isAcceptableOrUnknown(
-          data['remote_revision']!,
-          _remoteRevisionMeta,
-        ),
+        remoteRevision.isAcceptableOrUnknown(data['remote_revision']!, _remoteRevisionMeta),
       );
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('started_at')) {
-      context.handle(
-        _startedAtMeta,
-        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
-      );
+      context.handle(_startedAtMeta, startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta));
     } else if (isInserting) {
       context.missing(_startedAtMeta);
     }
     if (data.containsKey('ended_at')) {
-      context.handle(
-        _endedAtMeta,
-        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
-      );
+      context.handle(_endedAtMeta, endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta));
     }
     if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
     if (data.containsKey('distance_m')) {
-      context.handle(
-        _distanceMMeta,
-        distanceM.isAcceptableOrUnknown(data['distance_m']!, _distanceMMeta),
-      );
+      context.handle(_distanceMMeta, distanceM.isAcceptableOrUnknown(data['distance_m']!, _distanceMMeta));
     }
     if (data.containsKey('ascent_m')) {
-      context.handle(
-        _ascentMMeta,
-        ascentM.isAcceptableOrUnknown(data['ascent_m']!, _ascentMMeta),
-      );
+      context.handle(_ascentMMeta, ascentM.isAcceptableOrUnknown(data['ascent_m']!, _ascentMMeta));
     }
     if (data.containsKey('descent_m')) {
-      context.handle(
-        _descentMMeta,
-        descentM.isAcceptableOrUnknown(data['descent_m']!, _descentMMeta),
-      );
+      context.handle(_descentMMeta, descentM.isAcceptableOrUnknown(data['descent_m']!, _descentMMeta));
     }
     if (data.containsKey('moving_s')) {
-      context.handle(
-        _movingSMeta,
-        movingS.isAcceptableOrUnknown(data['moving_s']!, _movingSMeta),
-      );
+      context.handle(_movingSMeta, movingS.isAcceptableOrUnknown(data['moving_s']!, _movingSMeta));
     }
     if (data.containsKey('place_id')) {
-      context.handle(
-        _placeIdMeta,
-        placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta),
-      );
+      context.handle(_placeIdMeta, placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta));
     }
     if (data.containsKey('region_id')) {
-      context.handle(
-        _regionIdMeta,
-        regionId.isAcceptableOrUnknown(data['region_id']!, _regionIdMeta),
-      );
+      context.handle(_regionIdMeta, regionId.isAcceptableOrUnknown(data['region_id']!, _regionIdMeta));
     }
     if (data.containsKey('notes')) {
-      context.handle(
-        _notesMeta,
-        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
-      );
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
     }
     return context;
   }
@@ -347,74 +270,23 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
   TrackRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TrackRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      syncStatus: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sync_status'],
-      )!,
-      remoteRevision: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}remote_revision'],
-      ),
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      startedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}started_at'],
-      )!,
-      endedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}ended_at'],
-      ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-      distanceM: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}distance_m'],
-      )!,
-      ascentM: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}ascent_m'],
-      )!,
-      descentM: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}descent_m'],
-      )!,
-      movingS: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}moving_s'],
-      )!,
-      placeId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}place_id'],
-      ),
-      regionId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}region_id'],
-      ),
-      notes: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notes'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      syncStatus: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      remoteRevision: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}remote_revision']),
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      startedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}started_at'])!,
+      endedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ended_at']),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      distanceM: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}distance_m'])!,
+      ascentM: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}ascent_m'])!,
+      descentM: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}descent_m'])!,
+      movingS: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}moving_s'])!,
+      placeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}place_id']),
+      regionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}region_id']),
+      notes: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}notes']),
     );
   }
 
@@ -505,39 +377,24 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       id: Value(id),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
+      deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
       syncStatus: Value(syncStatus),
-      remoteRevision: remoteRevision == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteRevision),
+      remoteRevision: remoteRevision == null && nullToAbsent ? const Value.absent() : Value(remoteRevision),
       name: Value(name),
       startedAt: Value(startedAt),
-      endedAt: endedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(endedAt),
+      endedAt: endedAt == null && nullToAbsent ? const Value.absent() : Value(endedAt),
       status: Value(status),
       distanceM: Value(distanceM),
       ascentM: Value(ascentM),
       descentM: Value(descentM),
       movingS: Value(movingS),
-      placeId: placeId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(placeId),
-      regionId: regionId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(regionId),
-      notes: notes == null && nullToAbsent
-          ? const Value.absent()
-          : Value(notes),
+      placeId: placeId == null && nullToAbsent ? const Value.absent() : Value(placeId),
+      regionId: regionId == null && nullToAbsent ? const Value.absent() : Value(regionId),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
     );
   }
 
-  factory TrackRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory TrackRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrackRow(
       id: serializer.fromJson<String>(json['id']),
@@ -607,9 +464,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     syncStatus: syncStatus ?? this.syncStatus,
-    remoteRevision: remoteRevision.present
-        ? remoteRevision.value
-        : this.remoteRevision,
+    remoteRevision: remoteRevision.present ? remoteRevision.value : this.remoteRevision,
     name: name ?? this.name,
     startedAt: startedAt ?? this.startedAt,
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
@@ -628,12 +483,8 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      syncStatus: data.syncStatus.present
-          ? data.syncStatus.value
-          : this.syncStatus,
-      remoteRevision: data.remoteRevision.present
-          ? data.remoteRevision.value
-          : this.remoteRevision,
+      syncStatus: data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      remoteRevision: data.remoteRevision.present ? data.remoteRevision.value : this.remoteRevision,
       name: data.name.present ? data.name.value : this.name,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
@@ -949,8 +800,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
   }
 }
 
-class $TrackPointsTable extends TrackPoints
-    with TableInfo<$TrackPointsTable, TrackPointRow> {
+class $TrackPointsTable extends TrackPoints with TableInfo<$TrackPointsTable, TrackPointRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -964,13 +814,9 @@ class $TrackPointsTable extends TrackPoints
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _trackIdMeta = const VerificationMeta(
-    'trackId',
-  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta('trackId');
   @override
   late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
     'track_id',
@@ -978,9 +824,7 @@ class $TrackPointsTable extends TrackPoints
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES tracks (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES tracks (id)'),
   );
   static const VerificationMeta _seqMeta = const VerificationMeta('seq');
   @override
@@ -991,9 +835,7 @@ class $TrackPointsTable extends TrackPoints
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _segmentMeta = const VerificationMeta(
-    'segment',
-  );
+  static const VerificationMeta _segmentMeta = const VerificationMeta('segment');
   @override
   late final GeneratedColumn<int> segment = GeneratedColumn<int>(
     'segment',
@@ -1030,9 +872,7 @@ class $TrackPointsTable extends TrackPoints
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _accuracyMeta = const VerificationMeta(
-    'accuracy',
-  );
+  static const VerificationMeta _accuracyMeta = const VerificationMeta('accuracy');
   @override
   late final GeneratedColumn<double> accuracy = GeneratedColumn<double>(
     'accuracy',
@@ -1060,97 +900,53 @@ class $TrackPointsTable extends TrackPoints
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    rowId,
-    trackId,
-    seq,
-    segment,
-    lat,
-    lon,
-    ele,
-    accuracy,
-    speed,
-    time,
-  ];
+  List<GeneratedColumn> get $columns => [rowId, trackId, seq, segment, lat, lon, ele, accuracy, speed, time];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'track_points';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<TrackPointRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<TrackPointRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('row_id')) {
-      context.handle(
-        _rowIdMeta,
-        rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta),
-      );
+      context.handle(_rowIdMeta, rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta));
     }
     if (data.containsKey('track_id')) {
-      context.handle(
-        _trackIdMeta,
-        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
-      );
+      context.handle(_trackIdMeta, trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta));
     } else if (isInserting) {
       context.missing(_trackIdMeta);
     }
     if (data.containsKey('seq')) {
-      context.handle(
-        _seqMeta,
-        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
-      );
+      context.handle(_seqMeta, seq.isAcceptableOrUnknown(data['seq']!, _seqMeta));
     } else if (isInserting) {
       context.missing(_seqMeta);
     }
     if (data.containsKey('segment')) {
-      context.handle(
-        _segmentMeta,
-        segment.isAcceptableOrUnknown(data['segment']!, _segmentMeta),
-      );
+      context.handle(_segmentMeta, segment.isAcceptableOrUnknown(data['segment']!, _segmentMeta));
     }
     if (data.containsKey('lat')) {
-      context.handle(
-        _latMeta,
-        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
-      );
+      context.handle(_latMeta, lat.isAcceptableOrUnknown(data['lat']!, _latMeta));
     } else if (isInserting) {
       context.missing(_latMeta);
     }
     if (data.containsKey('lon')) {
-      context.handle(
-        _lonMeta,
-        lon.isAcceptableOrUnknown(data['lon']!, _lonMeta),
-      );
+      context.handle(_lonMeta, lon.isAcceptableOrUnknown(data['lon']!, _lonMeta));
     } else if (isInserting) {
       context.missing(_lonMeta);
     }
     if (data.containsKey('ele')) {
-      context.handle(
-        _eleMeta,
-        ele.isAcceptableOrUnknown(data['ele']!, _eleMeta),
-      );
+      context.handle(_eleMeta, ele.isAcceptableOrUnknown(data['ele']!, _eleMeta));
     }
     if (data.containsKey('accuracy')) {
-      context.handle(
-        _accuracyMeta,
-        accuracy.isAcceptableOrUnknown(data['accuracy']!, _accuracyMeta),
-      );
+      context.handle(_accuracyMeta, accuracy.isAcceptableOrUnknown(data['accuracy']!, _accuracyMeta));
     }
     if (data.containsKey('speed')) {
-      context.handle(
-        _speedMeta,
-        speed.isAcceptableOrUnknown(data['speed']!, _speedMeta),
-      );
+      context.handle(_speedMeta, speed.isAcceptableOrUnknown(data['speed']!, _speedMeta));
     }
     if (data.containsKey('time')) {
-      context.handle(
-        _timeMeta,
-        time.isAcceptableOrUnknown(data['time']!, _timeMeta),
-      );
+      context.handle(_timeMeta, time.isAcceptableOrUnknown(data['time']!, _timeMeta));
     } else if (isInserting) {
       context.missing(_timeMeta);
     }
@@ -1163,46 +959,16 @@ class $TrackPointsTable extends TrackPoints
   TrackPointRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TrackPointRow(
-      rowId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}row_id'],
-      )!,
-      trackId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}track_id'],
-      )!,
-      seq: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}seq'],
-      )!,
-      segment: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}segment'],
-      )!,
-      lat: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}lat'],
-      )!,
-      lon: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}lon'],
-      )!,
-      ele: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}ele'],
-      ),
-      accuracy: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}accuracy'],
-      ),
-      speed: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}speed'],
-      ),
-      time: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}time'],
-      )!,
+      rowId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}row_id'])!,
+      trackId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}track_id'])!,
+      seq: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}seq'])!,
+      segment: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}segment'])!,
+      lat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lat'])!,
+      lon: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lon'])!,
+      ele: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}ele']),
+      accuracy: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}accuracy']),
+      speed: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}speed']),
+      time: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}time'])!,
     );
   }
 
@@ -1266,20 +1032,13 @@ class TrackPointRow extends DataClass implements Insertable<TrackPointRow> {
       lat: Value(lat),
       lon: Value(lon),
       ele: ele == null && nullToAbsent ? const Value.absent() : Value(ele),
-      accuracy: accuracy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(accuracy),
-      speed: speed == null && nullToAbsent
-          ? const Value.absent()
-          : Value(speed),
+      accuracy: accuracy == null && nullToAbsent ? const Value.absent() : Value(accuracy),
+      speed: speed == null && nullToAbsent ? const Value.absent() : Value(speed),
       time: Value(time),
     );
   }
 
-  factory TrackPointRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory TrackPointRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrackPointRow(
       rowId: serializer.fromJson<int>(json['rowId']),
@@ -1367,18 +1126,7 @@ class TrackPointRow extends DataClass implements Insertable<TrackPointRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    rowId,
-    trackId,
-    seq,
-    segment,
-    lat,
-    lon,
-    ele,
-    accuracy,
-    speed,
-    time,
-  );
+  int get hashCode => Object.hash(rowId, trackId, seq, segment, lat, lon, ele, accuracy, speed, time);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1554,9 +1302,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -1565,9 +1311,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -1576,9 +1320,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta('deletedAt');
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
     'deleted_at',
@@ -1587,9 +1329,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
-    'syncStatus',
-  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta('syncStatus');
   @override
   late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
     'sync_status',
@@ -1599,9 +1339,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant('local'),
   );
-  static const VerificationMeta _remoteRevisionMeta = const VerificationMeta(
-    'remoteRevision',
-  );
+  static const VerificationMeta _remoteRevisionMeta = const VerificationMeta('remoteRevision');
   @override
   late final GeneratedColumn<String> remoteRevision = GeneratedColumn<String>(
     'remote_revision',
@@ -1619,9 +1357,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _thumbPathMeta = const VerificationMeta(
-    'thumbPath',
-  );
+  static const VerificationMeta _thumbPathMeta = const VerificationMeta('thumbPath');
   @override
   late final GeneratedColumn<String> thumbPath = GeneratedColumn<String>(
     'thumb_path',
@@ -1630,9 +1366,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _takenAtMeta = const VerificationMeta(
-    'takenAt',
-  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta('takenAt');
   @override
   late final GeneratedColumn<DateTime> takenAt = GeneratedColumn<DateTime>(
     'taken_at',
@@ -1659,9 +1393,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _trackIdMeta = const VerificationMeta(
-    'trackId',
-  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta('trackId');
   @override
   late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
     'track_id',
@@ -1670,9 +1402,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _placeIdMeta = const VerificationMeta(
-    'placeId',
-  );
+  static const VerificationMeta _placeIdMeta = const VerificationMeta('placeId');
   @override
   late final GeneratedColumn<String> placeId = GeneratedColumn<String>(
     'place_id',
@@ -1681,9 +1411,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _captionMeta = const VerificationMeta(
-    'caption',
-  );
+  static const VerificationMeta _captionMeta = const VerificationMeta('caption');
   @override
   late final GeneratedColumn<String> caption = GeneratedColumn<String>(
     'caption',
@@ -1692,9 +1420,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _remoteUrlMeta = const VerificationMeta(
-    'remoteUrl',
-  );
+  static const VerificationMeta _remoteUrlMeta = const VerificationMeta('remoteUrl');
   @override
   late final GeneratedColumn<String> remoteUrl = GeneratedColumn<String>(
     'remote_url',
@@ -1727,10 +1453,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
   String get actualTableName => $name;
   static const String $name = 'photos';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<PhotoRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<PhotoRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1739,101 +1462,59 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
       context.missing(_idMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
+      context.handle(_deletedAtMeta, deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
     }
     if (data.containsKey('sync_status')) {
-      context.handle(
-        _syncStatusMeta,
-        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
-      );
+      context.handle(_syncStatusMeta, syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta));
     }
     if (data.containsKey('remote_revision')) {
       context.handle(
         _remoteRevisionMeta,
-        remoteRevision.isAcceptableOrUnknown(
-          data['remote_revision']!,
-          _remoteRevisionMeta,
-        ),
+        remoteRevision.isAcceptableOrUnknown(data['remote_revision']!, _remoteRevisionMeta),
       );
     }
     if (data.containsKey('path')) {
-      context.handle(
-        _pathMeta,
-        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
-      );
+      context.handle(_pathMeta, path.isAcceptableOrUnknown(data['path']!, _pathMeta));
     } else if (isInserting) {
       context.missing(_pathMeta);
     }
     if (data.containsKey('thumb_path')) {
-      context.handle(
-        _thumbPathMeta,
-        thumbPath.isAcceptableOrUnknown(data['thumb_path']!, _thumbPathMeta),
-      );
+      context.handle(_thumbPathMeta, thumbPath.isAcceptableOrUnknown(data['thumb_path']!, _thumbPathMeta));
     } else if (isInserting) {
       context.missing(_thumbPathMeta);
     }
     if (data.containsKey('taken_at')) {
-      context.handle(
-        _takenAtMeta,
-        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
-      );
+      context.handle(_takenAtMeta, takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta));
     } else if (isInserting) {
       context.missing(_takenAtMeta);
     }
     if (data.containsKey('lat')) {
-      context.handle(
-        _latMeta,
-        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
-      );
+      context.handle(_latMeta, lat.isAcceptableOrUnknown(data['lat']!, _latMeta));
     }
     if (data.containsKey('lon')) {
-      context.handle(
-        _lonMeta,
-        lon.isAcceptableOrUnknown(data['lon']!, _lonMeta),
-      );
+      context.handle(_lonMeta, lon.isAcceptableOrUnknown(data['lon']!, _lonMeta));
     }
     if (data.containsKey('track_id')) {
-      context.handle(
-        _trackIdMeta,
-        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
-      );
+      context.handle(_trackIdMeta, trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta));
     }
     if (data.containsKey('place_id')) {
-      context.handle(
-        _placeIdMeta,
-        placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta),
-      );
+      context.handle(_placeIdMeta, placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta));
     }
     if (data.containsKey('caption')) {
-      context.handle(
-        _captionMeta,
-        caption.isAcceptableOrUnknown(data['caption']!, _captionMeta),
-      );
+      context.handle(_captionMeta, caption.isAcceptableOrUnknown(data['caption']!, _captionMeta));
     }
     if (data.containsKey('remote_url')) {
-      context.handle(
-        _remoteUrlMeta,
-        remoteUrl.isAcceptableOrUnknown(data['remote_url']!, _remoteUrlMeta),
-      );
+      context.handle(_remoteUrlMeta, remoteUrl.isAcceptableOrUnknown(data['remote_url']!, _remoteUrlMeta));
     }
     return context;
   }
@@ -1844,66 +1525,21 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
   PhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PhotoRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      syncStatus: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sync_status'],
-      )!,
-      remoteRevision: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}remote_revision'],
-      ),
-      path: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}path'],
-      )!,
-      thumbPath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}thumb_path'],
-      )!,
-      takenAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}taken_at'],
-      )!,
-      lat: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}lat'],
-      ),
-      lon: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}lon'],
-      ),
-      trackId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}track_id'],
-      ),
-      placeId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}place_id'],
-      ),
-      caption: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}caption'],
-      ),
-      remoteUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}remote_url'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      syncStatus: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      remoteRevision: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}remote_revision']),
+      path: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}path'])!,
+      thumbPath: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}thumb_path'])!,
+      takenAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}taken_at'])!,
+      lat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lat']),
+      lon: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lon']),
+      trackId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}track_id']),
+      placeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}place_id']),
+      caption: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}caption']),
+      remoteUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}remote_url']),
     );
   }
 
@@ -1990,37 +1626,22 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       id: Value(id),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
+      deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
       syncStatus: Value(syncStatus),
-      remoteRevision: remoteRevision == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteRevision),
+      remoteRevision: remoteRevision == null && nullToAbsent ? const Value.absent() : Value(remoteRevision),
       path: Value(path),
       thumbPath: Value(thumbPath),
       takenAt: Value(takenAt),
       lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
       lon: lon == null && nullToAbsent ? const Value.absent() : Value(lon),
-      trackId: trackId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(trackId),
-      placeId: placeId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(placeId),
-      caption: caption == null && nullToAbsent
-          ? const Value.absent()
-          : Value(caption),
-      remoteUrl: remoteUrl == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteUrl),
+      trackId: trackId == null && nullToAbsent ? const Value.absent() : Value(trackId),
+      placeId: placeId == null && nullToAbsent ? const Value.absent() : Value(placeId),
+      caption: caption == null && nullToAbsent ? const Value.absent() : Value(caption),
+      remoteUrl: remoteUrl == null && nullToAbsent ? const Value.absent() : Value(remoteUrl),
     );
   }
 
-  factory PhotoRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory PhotoRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PhotoRow(
       id: serializer.fromJson<String>(json['id']),
@@ -2084,9 +1705,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     syncStatus: syncStatus ?? this.syncStatus,
-    remoteRevision: remoteRevision.present
-        ? remoteRevision.value
-        : this.remoteRevision,
+    remoteRevision: remoteRevision.present ? remoteRevision.value : this.remoteRevision,
     path: path ?? this.path,
     thumbPath: thumbPath ?? this.thumbPath,
     takenAt: takenAt ?? this.takenAt,
@@ -2103,12 +1722,8 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      syncStatus: data.syncStatus.present
-          ? data.syncStatus.value
-          : this.syncStatus,
-      remoteRevision: data.remoteRevision.present
-          ? data.remoteRevision.value
-          : this.remoteRevision,
+      syncStatus: data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      remoteRevision: data.remoteRevision.present ? data.remoteRevision.value : this.remoteRevision,
       path: data.path.present ? data.path.value : this.path,
       thumbPath: data.thumbPath.present ? data.thumbPath.value : this.thumbPath,
       takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
@@ -2394,8 +2009,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
   }
 }
 
-class $SavedPlacesTable extends SavedPlaces
-    with TableInfo<$SavedPlacesTable, SavedPlaceRow> {
+class $SavedPlacesTable extends SavedPlaces with TableInfo<$SavedPlacesTable, SavedPlaceRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2409,9 +2023,7 @@ class $SavedPlacesTable extends SavedPlaces
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -2420,9 +2032,7 @@ class $SavedPlacesTable extends SavedPlaces
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -2431,9 +2041,7 @@ class $SavedPlacesTable extends SavedPlaces
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta('deletedAt');
   @override
   late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
     'deleted_at',
@@ -2442,9 +2050,7 @@ class $SavedPlacesTable extends SavedPlaces
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
-    'syncStatus',
-  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta('syncStatus');
   @override
   late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
     'sync_status',
@@ -2454,9 +2060,7 @@ class $SavedPlacesTable extends SavedPlaces
     requiredDuringInsert: false,
     defaultValue: const Constant('local'),
   );
-  static const VerificationMeta _remoteRevisionMeta = const VerificationMeta(
-    'remoteRevision',
-  );
+  static const VerificationMeta _remoteRevisionMeta = const VerificationMeta('remoteRevision');
   @override
   late final GeneratedColumn<String> remoteRevision = GeneratedColumn<String>(
     'remote_revision',
@@ -2465,9 +2069,7 @@ class $SavedPlacesTable extends SavedPlaces
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _placeIdMeta = const VerificationMeta(
-    'placeId',
-  );
+  static const VerificationMeta _placeIdMeta = const VerificationMeta('placeId');
   @override
   late final GeneratedColumn<String> placeId = GeneratedColumn<String>(
     'place_id',
@@ -2476,9 +2078,7 @@ class $SavedPlacesTable extends SavedPlaces
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _regionIdMeta = const VerificationMeta(
-    'regionId',
-  );
+  static const VerificationMeta _regionIdMeta = const VerificationMeta('regionId');
   @override
   late final GeneratedColumn<String> regionId = GeneratedColumn<String>(
     'region_id',
@@ -2496,9 +2096,7 @@ class $SavedPlacesTable extends SavedPlaces
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _visitedAtMeta = const VerificationMeta(
-    'visitedAt',
-  );
+  static const VerificationMeta _visitedAtMeta = const VerificationMeta('visitedAt');
   @override
   late final GeneratedColumn<DateTime> visitedAt = GeneratedColumn<DateTime>(
     'visited_at',
@@ -2526,10 +2124,7 @@ class $SavedPlacesTable extends SavedPlaces
   String get actualTableName => $name;
   static const String $name = 'saved_places';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<SavedPlaceRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<SavedPlaceRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2538,69 +2133,42 @@ class $SavedPlacesTable extends SavedPlaces
       context.missing(_idMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
+      context.handle(_deletedAtMeta, deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
     }
     if (data.containsKey('sync_status')) {
-      context.handle(
-        _syncStatusMeta,
-        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
-      );
+      context.handle(_syncStatusMeta, syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta));
     }
     if (data.containsKey('remote_revision')) {
       context.handle(
         _remoteRevisionMeta,
-        remoteRevision.isAcceptableOrUnknown(
-          data['remote_revision']!,
-          _remoteRevisionMeta,
-        ),
+        remoteRevision.isAcceptableOrUnknown(data['remote_revision']!, _remoteRevisionMeta),
       );
     }
     if (data.containsKey('place_id')) {
-      context.handle(
-        _placeIdMeta,
-        placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta),
-      );
+      context.handle(_placeIdMeta, placeId.isAcceptableOrUnknown(data['place_id']!, _placeIdMeta));
     } else if (isInserting) {
       context.missing(_placeIdMeta);
     }
     if (data.containsKey('region_id')) {
-      context.handle(
-        _regionIdMeta,
-        regionId.isAcceptableOrUnknown(data['region_id']!, _regionIdMeta),
-      );
+      context.handle(_regionIdMeta, regionId.isAcceptableOrUnknown(data['region_id']!, _regionIdMeta));
     } else if (isInserting) {
       context.missing(_regionIdMeta);
     }
     if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('visited_at')) {
-      context.handle(
-        _visitedAtMeta,
-        visitedAt.isAcceptableOrUnknown(data['visited_at']!, _visitedAtMeta),
-      );
+      context.handle(_visitedAtMeta, visitedAt.isAcceptableOrUnknown(data['visited_at']!, _visitedAtMeta));
     }
     return context;
   }
@@ -2611,46 +2179,16 @@ class $SavedPlacesTable extends SavedPlaces
   SavedPlaceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SavedPlaceRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      syncStatus: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sync_status'],
-      )!,
-      remoteRevision: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}remote_revision'],
-      ),
-      placeId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}place_id'],
-      )!,
-      regionId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}region_id'],
-      )!,
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      visitedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}visited_at'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      syncStatus: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      remoteRevision: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}remote_revision']),
+      placeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}place_id'])!,
+      regionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}region_id'])!,
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      visitedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}visited_at']),
     );
   }
 
@@ -2714,26 +2252,17 @@ class SavedPlaceRow extends DataClass implements Insertable<SavedPlaceRow> {
       id: Value(id),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
+      deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
       syncStatus: Value(syncStatus),
-      remoteRevision: remoteRevision == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteRevision),
+      remoteRevision: remoteRevision == null && nullToAbsent ? const Value.absent() : Value(remoteRevision),
       placeId: Value(placeId),
       regionId: Value(regionId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-      visitedAt: visitedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(visitedAt),
+      visitedAt: visitedAt == null && nullToAbsent ? const Value.absent() : Value(visitedAt),
     );
   }
 
-  factory SavedPlaceRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory SavedPlaceRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SavedPlaceRow(
       id: serializer.fromJson<String>(json['id']),
@@ -2782,9 +2311,7 @@ class SavedPlaceRow extends DataClass implements Insertable<SavedPlaceRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     syncStatus: syncStatus ?? this.syncStatus,
-    remoteRevision: remoteRevision.present
-        ? remoteRevision.value
-        : this.remoteRevision,
+    remoteRevision: remoteRevision.present ? remoteRevision.value : this.remoteRevision,
     placeId: placeId ?? this.placeId,
     regionId: regionId ?? this.regionId,
     note: note.present ? note.value : this.note,
@@ -2796,12 +2323,8 @@ class SavedPlaceRow extends DataClass implements Insertable<SavedPlaceRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      syncStatus: data.syncStatus.present
-          ? data.syncStatus.value
-          : this.syncStatus,
-      remoteRevision: data.remoteRevision.present
-          ? data.remoteRevision.value
-          : this.remoteRevision,
+      syncStatus: data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      remoteRevision: data.remoteRevision.present ? data.remoteRevision.value : this.remoteRevision,
       placeId: data.placeId.present ? data.placeId.value : this.placeId,
       regionId: data.regionId.present ? data.regionId.value : this.regionId,
       note: data.note.present ? data.note.value : this.note,
@@ -2827,18 +2350,8 @@ class SavedPlaceRow extends DataClass implements Insertable<SavedPlaceRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    syncStatus,
-    remoteRevision,
-    placeId,
-    regionId,
-    note,
-    visitedAt,
-  );
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, deletedAt, syncStatus, remoteRevision, placeId, regionId, note, visitedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3019,15 +2532,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PhotosTable photos = $PhotosTable(this);
   late final $SavedPlacesTable savedPlaces = $SavedPlacesTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [
-    tracks,
-    trackPoints,
-    photos,
-    savedPlaces,
-  ];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [tracks, trackPoints, photos, savedPlaces];
 }
 
 typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
@@ -3071,15 +2578,11 @@ typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<int> rowid,
 });
 
-final class $$TracksTableReferences
-    extends BaseReferences<_$AppDatabase, $TracksTable, TrackRow> {
+final class $$TracksTableReferences extends BaseReferences<_$AppDatabase, $TracksTable, TrackRow> {
   $$TracksTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$TrackPointsTable, List<TrackPointRow>>
-  _trackPointsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.trackPoints,
-    aliasName: 'tracks__id__track_points__track_id',
-  );
+  static MultiTypedResultKey<$TrackPointsTable, List<TrackPointRow>> _trackPointsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.trackPoints, aliasName: 'tracks__id__track_points__track_id');
 
   $$TrackPointsTableProcessedTableManager get trackPointsRefs {
     final manager = $$TrackPointsTableTableManager(
@@ -3088,14 +2591,11 @@ final class $$TracksTableReferences
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_trackPointsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
-class $$TracksTableFilterComposer
-    extends Composer<_$AppDatabase, $TracksTable> {
+class $$TracksTableFilterComposer extends Composer<_$AppDatabase, $TracksTable> {
   $$TracksTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3103,119 +2603,75 @@ class $$TracksTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get startedAt => $composableBuilder(
-    column: $table.startedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get endedAt => $composableBuilder(
-    column: $table.endedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get distanceM => $composableBuilder(
-    column: $table.distanceM,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get distanceM =>
+      $composableBuilder(column: $table.distanceM, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get ascentM => $composableBuilder(
-    column: $table.ascentM,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get ascentM =>
+      $composableBuilder(column: $table.ascentM, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get descentM => $composableBuilder(
-    column: $table.descentM,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get descentM =>
+      $composableBuilder(column: $table.descentM, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get movingS => $composableBuilder(
-    column: $table.movingS,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get movingS =>
+      $composableBuilder(column: $table.movingS, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get placeId => $composableBuilder(
-    column: $table.placeId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get placeId =>
+      $composableBuilder(column: $table.placeId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get regionId => $composableBuilder(
-    column: $table.regionId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get regionId =>
+      $composableBuilder(column: $table.regionId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get notes => $composableBuilder(
-    column: $table.notes,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
 
-  Expression<bool> trackPointsRefs(
-    Expression<bool> Function($$TrackPointsTableFilterComposer f) f,
-  ) {
+  Expression<bool> trackPointsRefs(Expression<bool> Function($$TrackPointsTableFilterComposer f) f) {
     final $$TrackPointsTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.trackPoints,
       getReferencedColumn: (t) => t.trackId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TrackPointsTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TrackPointsTableFilterComposer(
             $db: $db,
             $table: $db.trackPoints,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$TracksTableOrderingComposer
-    extends Composer<_$AppDatabase, $TracksTable> {
+class $$TracksTableOrderingComposer extends Composer<_$AppDatabase, $TracksTable> {
   $$TracksTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3223,94 +2679,58 @@ class $$TracksTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
-    column: $table.startedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
-    column: $table.endedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get distanceM => $composableBuilder(
-    column: $table.distanceM,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get distanceM =>
+      $composableBuilder(column: $table.distanceM, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get ascentM => $composableBuilder(
-    column: $table.ascentM,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get ascentM =>
+      $composableBuilder(column: $table.ascentM, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get descentM => $composableBuilder(
-    column: $table.descentM,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get descentM =>
+      $composableBuilder(column: $table.descentM, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get movingS => $composableBuilder(
-    column: $table.movingS,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get movingS =>
+      $composableBuilder(column: $table.movingS, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get placeId => $composableBuilder(
-    column: $table.placeId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get placeId =>
+      $composableBuilder(column: $table.placeId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get regionId => $composableBuilder(
-    column: $table.regionId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get regionId =>
+      $composableBuilder(column: $table.regionId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get notes => $composableBuilder(
-    column: $table.notes,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
 }
 
-class $$TracksTableAnnotationComposer
-    extends Composer<_$AppDatabase, $TracksTable> {
+class $$TracksTableAnnotationComposer extends Composer<_$AppDatabase, $TracksTable> {
   $$TracksTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3318,81 +2738,54 @@ class $$TracksTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get syncStatus => $composableBuilder(column: $table.syncStatus, builder: (column) => column);
 
-  GeneratedColumn<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get startedAt => $composableBuilder(column: $table.startedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get endedAt =>
-      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get endedAt => $composableBuilder(column: $table.endedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<double> get distanceM =>
-      $composableBuilder(column: $table.distanceM, builder: (column) => column);
+  GeneratedColumn<double> get distanceM => $composableBuilder(column: $table.distanceM, builder: (column) => column);
 
-  GeneratedColumn<double> get ascentM =>
-      $composableBuilder(column: $table.ascentM, builder: (column) => column);
+  GeneratedColumn<double> get ascentM => $composableBuilder(column: $table.ascentM, builder: (column) => column);
 
-  GeneratedColumn<double> get descentM =>
-      $composableBuilder(column: $table.descentM, builder: (column) => column);
+  GeneratedColumn<double> get descentM => $composableBuilder(column: $table.descentM, builder: (column) => column);
 
-  GeneratedColumn<int> get movingS =>
-      $composableBuilder(column: $table.movingS, builder: (column) => column);
+  GeneratedColumn<int> get movingS => $composableBuilder(column: $table.movingS, builder: (column) => column);
 
-  GeneratedColumn<String> get placeId =>
-      $composableBuilder(column: $table.placeId, builder: (column) => column);
+  GeneratedColumn<String> get placeId => $composableBuilder(column: $table.placeId, builder: (column) => column);
 
-  GeneratedColumn<String> get regionId =>
-      $composableBuilder(column: $table.regionId, builder: (column) => column);
+  GeneratedColumn<String> get regionId => $composableBuilder(column: $table.regionId, builder: (column) => column);
 
-  GeneratedColumn<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => column);
+  GeneratedColumn<String> get notes => $composableBuilder(column: $table.notes, builder: (column) => column);
 
-  Expression<T> trackPointsRefs<T extends Object>(
-    Expression<T> Function($$TrackPointsTableAnnotationComposer a) f,
-  ) {
+  Expression<T> trackPointsRefs<T extends Object>(Expression<T> Function($$TrackPointsTableAnnotationComposer a) f) {
     final $$TrackPointsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.trackPoints,
       getReferencedColumn: (t) => t.trackId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TrackPointsTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TrackPointsTableAnnotationComposer(
             $db: $db,
             $table: $db.trackPoints,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -3419,12 +2812,9 @@ class $$TracksTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$TracksTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$TracksTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$TracksTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$TracksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$TracksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$TracksTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -3506,12 +2896,7 @@ class $$TracksTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$TracksTable, TrackRow>(table),
-                  $$TracksTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<$TracksTable, TrackRow>(table), $$TracksTableReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: ({trackPointsRefs = false}) {
             return PrefetchHooks(
@@ -3521,20 +2906,10 @@ class $$TracksTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (trackPointsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      TrackRow,
-                      $TracksTable,
-                      TrackPointRow,
-                      $TrackPointsTable
-                    >(
+                    await $_getPrefetchedDataByColumns<TrackRow, $TracksTable, TrackPointRow, $TrackPointsTable>(
                       currentTable: table,
-                      referencedTable: $$TracksTableReferences
-                          ._trackPointsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$TracksTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).trackPointsRefs,
+                      referencedTable: $$TracksTableReferences._trackPointsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$TracksTableReferences(db, table, p0).trackPointsRefs,
                       currentColumn: 'id',
                       referencedColumn: 'track_id',
                       typedResults: items,
@@ -3561,57 +2936,47 @@ typedef $$TracksTableProcessedTableManager =
       TrackRow,
       PrefetchHooks Function({bool trackPointsRefs})
     >;
-typedef $$TrackPointsTableCreateCompanionBuilder =
-    TrackPointsCompanion Function({
-      Value<int> rowId,
-      required String trackId,
-      required int seq,
-      Value<int> segment,
-      required double lat,
-      required double lon,
-      Value<double?> ele,
-      Value<double?> accuracy,
-      Value<double?> speed,
-      required DateTime time,
-    });
-typedef $$TrackPointsTableUpdateCompanionBuilder =
-    TrackPointsCompanion Function({
-      Value<int> rowId,
-      Value<String> trackId,
-      Value<int> seq,
-      Value<int> segment,
-      Value<double> lat,
-      Value<double> lon,
-      Value<double?> ele,
-      Value<double?> accuracy,
-      Value<double?> speed,
-      Value<DateTime> time,
-    });
+typedef $$TrackPointsTableCreateCompanionBuilder = TrackPointsCompanion Function({
+  Value<int> rowId,
+  required String trackId,
+  required int seq,
+  Value<int> segment,
+  required double lat,
+  required double lon,
+  Value<double?> ele,
+  Value<double?> accuracy,
+  Value<double?> speed,
+  required DateTime time,
+});
+typedef $$TrackPointsTableUpdateCompanionBuilder = TrackPointsCompanion Function({
+  Value<int> rowId,
+  Value<String> trackId,
+  Value<int> seq,
+  Value<int> segment,
+  Value<double> lat,
+  Value<double> lon,
+  Value<double?> ele,
+  Value<double?> accuracy,
+  Value<double?> speed,
+  Value<DateTime> time,
+});
 
-final class $$TrackPointsTableReferences
-    extends BaseReferences<_$AppDatabase, $TrackPointsTable, TrackPointRow> {
+final class $$TrackPointsTableReferences extends BaseReferences<_$AppDatabase, $TrackPointsTable, TrackPointRow> {
   $$TrackPointsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $TracksTable _trackIdTable(_$AppDatabase db) =>
-      db.tracks.createAlias('track_points__track_id__tracks__id');
+  static $TracksTable _trackIdTable(_$AppDatabase db) => db.tracks.createAlias('track_points__track_id__tracks__id');
 
   $$TracksTableProcessedTableManager get trackId {
     final $_column = $_itemColumn<String>('track_id')!;
 
-    final manager = $$TracksTableTableManager(
-      $_db,
-      $_db.tracks,
-    ).filter((f) => f.id.sqlEquals($_column));
+    final manager = $$TracksTableTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$TrackPointsTableFilterComposer
-    extends Composer<_$AppDatabase, $TrackPointsTable> {
+class $$TrackPointsTableFilterComposer extends Composer<_$AppDatabase, $TrackPointsTable> {
   $$TrackPointsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3619,50 +2984,27 @@ class $$TrackPointsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get rowId => $composableBuilder(
-    column: $table.rowId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get rowId => $composableBuilder(column: $table.rowId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get seq => $composableBuilder(
-    column: $table.seq,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get seq => $composableBuilder(column: $table.seq, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get segment => $composableBuilder(
-    column: $table.segment,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get segment =>
+      $composableBuilder(column: $table.segment, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get lat => $composableBuilder(
-    column: $table.lat,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get lat => $composableBuilder(column: $table.lat, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get lon => $composableBuilder(
-    column: $table.lon,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get lon => $composableBuilder(column: $table.lon, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get ele => $composableBuilder(
-    column: $table.ele,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get ele => $composableBuilder(column: $table.ele, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get accuracy => $composableBuilder(
-    column: $table.accuracy,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get accuracy =>
+      $composableBuilder(column: $table.accuracy, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get speed => $composableBuilder(
-    column: $table.speed,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get speed =>
+      $composableBuilder(column: $table.speed, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get time => $composableBuilder(
-    column: $table.time,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get time =>
+      $composableBuilder(column: $table.time, builder: (column) => ColumnFilters(column));
 
   $$TracksTableFilterComposer get trackId {
     final $$TracksTableFilterComposer composer = $composerBuilder(
@@ -3670,26 +3012,20 @@ class $$TrackPointsTableFilterComposer
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TracksTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TracksTableFilterComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$TrackPointsTableOrderingComposer
-    extends Composer<_$AppDatabase, $TrackPointsTable> {
+class $$TrackPointsTableOrderingComposer extends Composer<_$AppDatabase, $TrackPointsTable> {
   $$TrackPointsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3697,50 +3033,31 @@ class $$TrackPointsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get rowId => $composableBuilder(
-    column: $table.rowId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get rowId =>
+      $composableBuilder(column: $table.rowId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get seq => $composableBuilder(
-    column: $table.seq,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get seq => $composableBuilder(column: $table.seq, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get segment => $composableBuilder(
-    column: $table.segment,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get segment =>
+      $composableBuilder(column: $table.segment, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get lat => $composableBuilder(
-    column: $table.lat,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get lon => $composableBuilder(
-    column: $table.lon,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get ele => $composableBuilder(
-    column: $table.ele,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get ele =>
+      $composableBuilder(column: $table.ele, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get accuracy => $composableBuilder(
-    column: $table.accuracy,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get accuracy =>
+      $composableBuilder(column: $table.accuracy, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get speed => $composableBuilder(
-    column: $table.speed,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get speed =>
+      $composableBuilder(column: $table.speed, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get time => $composableBuilder(
-    column: $table.time,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get time =>
+      $composableBuilder(column: $table.time, builder: (column) => ColumnOrderings(column));
 
   $$TracksTableOrderingComposer get trackId {
     final $$TracksTableOrderingComposer composer = $composerBuilder(
@@ -3748,26 +3065,20 @@ class $$TrackPointsTableOrderingComposer
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TracksTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TracksTableOrderingComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$TrackPointsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $TrackPointsTable> {
+class $$TrackPointsTableAnnotationComposer extends Composer<_$AppDatabase, $TrackPointsTable> {
   $$TrackPointsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3775,32 +3086,23 @@ class $$TrackPointsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get rowId =>
-      $composableBuilder(column: $table.rowId, builder: (column) => column);
+  GeneratedColumn<int> get rowId => $composableBuilder(column: $table.rowId, builder: (column) => column);
 
-  GeneratedColumn<int> get seq =>
-      $composableBuilder(column: $table.seq, builder: (column) => column);
+  GeneratedColumn<int> get seq => $composableBuilder(column: $table.seq, builder: (column) => column);
 
-  GeneratedColumn<int> get segment =>
-      $composableBuilder(column: $table.segment, builder: (column) => column);
+  GeneratedColumn<int> get segment => $composableBuilder(column: $table.segment, builder: (column) => column);
 
-  GeneratedColumn<double> get lat =>
-      $composableBuilder(column: $table.lat, builder: (column) => column);
+  GeneratedColumn<double> get lat => $composableBuilder(column: $table.lat, builder: (column) => column);
 
-  GeneratedColumn<double> get lon =>
-      $composableBuilder(column: $table.lon, builder: (column) => column);
+  GeneratedColumn<double> get lon => $composableBuilder(column: $table.lon, builder: (column) => column);
 
-  GeneratedColumn<double> get ele =>
-      $composableBuilder(column: $table.ele, builder: (column) => column);
+  GeneratedColumn<double> get ele => $composableBuilder(column: $table.ele, builder: (column) => column);
 
-  GeneratedColumn<double> get accuracy =>
-      $composableBuilder(column: $table.accuracy, builder: (column) => column);
+  GeneratedColumn<double> get accuracy => $composableBuilder(column: $table.accuracy, builder: (column) => column);
 
-  GeneratedColumn<double> get speed =>
-      $composableBuilder(column: $table.speed, builder: (column) => column);
+  GeneratedColumn<double> get speed => $composableBuilder(column: $table.speed, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get time =>
-      $composableBuilder(column: $table.time, builder: (column) => column);
+  GeneratedColumn<DateTime> get time => $composableBuilder(column: $table.time, builder: (column) => column);
 
   $$TracksTableAnnotationComposer get trackId {
     final $$TracksTableAnnotationComposer composer = $composerBuilder(
@@ -3808,18 +3110,13 @@ class $$TrackPointsTableAnnotationComposer
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$TracksTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TracksTableAnnotationComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3846,12 +3143,9 @@ class $$TrackPointsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$TrackPointsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$TrackPointsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$TrackPointsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$TrackPointsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$TrackPointsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$TrackPointsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> rowId = const Value.absent(),
@@ -3902,10 +3196,8 @@ class $$TrackPointsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$TrackPointsTable, TrackPointRow>(table),
-                  $$TrackPointsTableReferences(db, table, e),
-                ),
+                (e) =>
+                    (e.readTable<$TrackPointsTable, TrackPointRow>(table), $$TrackPointsTableReferences(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: ({trackId = false}) {
@@ -3932,11 +3224,8 @@ class $$TrackPointsTableTableManager
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.trackId,
-                        referencedTable: $$TrackPointsTableReferences
-                            ._trackIdTable(db),
-                        referencedColumn: $$TrackPointsTableReferences
-                            ._trackIdTable(db)
-                            .id,
+                        referencedTable: $$TrackPointsTableReferences._trackIdTable(db),
+                        referencedColumn: $$TrackPointsTableReferences._trackIdTable(db).id,
                       ) as T;
                     }
 
@@ -4002,8 +3291,7 @@ typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
   Value<int> rowid,
 });
 
-class $$PhotosTableFilterComposer
-    extends Composer<_$AppDatabase, $PhotosTable> {
+class $$PhotosTableFilterComposer extends Composer<_$AppDatabase, $PhotosTable> {
   $$PhotosTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4011,84 +3299,49 @@ class $$PhotosTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get path => $composableBuilder(
-    column: $table.path,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get path => $composableBuilder(column: $table.path, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get thumbPath => $composableBuilder(
-    column: $table.thumbPath,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get thumbPath =>
+      $composableBuilder(column: $table.thumbPath, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get takenAt => $composableBuilder(
-    column: $table.takenAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get lat => $composableBuilder(
-    column: $table.lat,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get lat => $composableBuilder(column: $table.lat, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get lon => $composableBuilder(
-    column: $table.lon,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get lon => $composableBuilder(column: $table.lon, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get trackId => $composableBuilder(
-    column: $table.trackId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get trackId =>
+      $composableBuilder(column: $table.trackId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get placeId => $composableBuilder(
-    column: $table.placeId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get placeId =>
+      $composableBuilder(column: $table.placeId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get caption => $composableBuilder(
-    column: $table.caption,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get caption =>
+      $composableBuilder(column: $table.caption, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get remoteUrl => $composableBuilder(
-    column: $table.remoteUrl,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get remoteUrl =>
+      $composableBuilder(column: $table.remoteUrl, builder: (column) => ColumnFilters(column));
 }
 
-class $$PhotosTableOrderingComposer
-    extends Composer<_$AppDatabase, $PhotosTable> {
+class $$PhotosTableOrderingComposer extends Composer<_$AppDatabase, $PhotosTable> {
   $$PhotosTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4096,84 +3349,52 @@ class $$PhotosTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get path => $composableBuilder(
-    column: $table.path,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get thumbPath => $composableBuilder(
-    column: $table.thumbPath,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get thumbPath =>
+      $composableBuilder(column: $table.thumbPath, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get takenAt => $composableBuilder(
-    column: $table.takenAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get lat => $composableBuilder(
-    column: $table.lat,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get lon => $composableBuilder(
-    column: $table.lon,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get trackId => $composableBuilder(
-    column: $table.trackId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get trackId =>
+      $composableBuilder(column: $table.trackId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get placeId => $composableBuilder(
-    column: $table.placeId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get placeId =>
+      $composableBuilder(column: $table.placeId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get caption => $composableBuilder(
-    column: $table.caption,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get caption =>
+      $composableBuilder(column: $table.caption, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get remoteUrl => $composableBuilder(
-    column: $table.remoteUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get remoteUrl =>
+      $composableBuilder(column: $table.remoteUrl, builder: (column) => ColumnOrderings(column));
 }
 
-class $$PhotosTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PhotosTable> {
+class $$PhotosTableAnnotationComposer extends Composer<_$AppDatabase, $PhotosTable> {
   $$PhotosTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4181,54 +3402,36 @@ class $$PhotosTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get syncStatus => $composableBuilder(column: $table.syncStatus, builder: (column) => column);
 
-  GeneratedColumn<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => column);
 
-  GeneratedColumn<String> get path =>
-      $composableBuilder(column: $table.path, builder: (column) => column);
+  GeneratedColumn<String> get path => $composableBuilder(column: $table.path, builder: (column) => column);
 
-  GeneratedColumn<String> get thumbPath =>
-      $composableBuilder(column: $table.thumbPath, builder: (column) => column);
+  GeneratedColumn<String> get thumbPath => $composableBuilder(column: $table.thumbPath, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get takenAt =>
-      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get takenAt => $composableBuilder(column: $table.takenAt, builder: (column) => column);
 
-  GeneratedColumn<double> get lat =>
-      $composableBuilder(column: $table.lat, builder: (column) => column);
+  GeneratedColumn<double> get lat => $composableBuilder(column: $table.lat, builder: (column) => column);
 
-  GeneratedColumn<double> get lon =>
-      $composableBuilder(column: $table.lon, builder: (column) => column);
+  GeneratedColumn<double> get lon => $composableBuilder(column: $table.lon, builder: (column) => column);
 
-  GeneratedColumn<String> get trackId =>
-      $composableBuilder(column: $table.trackId, builder: (column) => column);
+  GeneratedColumn<String> get trackId => $composableBuilder(column: $table.trackId, builder: (column) => column);
 
-  GeneratedColumn<String> get placeId =>
-      $composableBuilder(column: $table.placeId, builder: (column) => column);
+  GeneratedColumn<String> get placeId => $composableBuilder(column: $table.placeId, builder: (column) => column);
 
-  GeneratedColumn<String> get caption =>
-      $composableBuilder(column: $table.caption, builder: (column) => column);
+  GeneratedColumn<String> get caption => $composableBuilder(column: $table.caption, builder: (column) => column);
 
-  GeneratedColumn<String> get remoteUrl =>
-      $composableBuilder(column: $table.remoteUrl, builder: (column) => column);
+  GeneratedColumn<String> get remoteUrl => $composableBuilder(column: $table.remoteUrl, builder: (column) => column);
 }
 
 class $$PhotosTableTableManager
@@ -4251,12 +3454,9 @@ class $$PhotosTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$PhotosTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$PhotosTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$PhotosTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$PhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$PhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$PhotosTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -4333,11 +3533,7 @@ class $$PhotosTableTableManager
               .map(
                 (e) => (
                   e.readTable<$PhotosTable, PhotoRow>(table),
-                  BaseReferences<_$AppDatabase, $PhotosTable, PhotoRow>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$AppDatabase, $PhotosTable, PhotoRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -4360,37 +3556,34 @@ typedef $$PhotosTableProcessedTableManager =
       PhotoRow,
       PrefetchHooks Function()
     >;
-typedef $$SavedPlacesTableCreateCompanionBuilder =
-    SavedPlacesCompanion Function({
-      required String id,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String> syncStatus,
-      Value<String?> remoteRevision,
-      required String placeId,
-      required String regionId,
-      Value<String?> note,
-      Value<DateTime?> visitedAt,
-      Value<int> rowid,
-    });
-typedef $$SavedPlacesTableUpdateCompanionBuilder =
-    SavedPlacesCompanion Function({
-      Value<String> id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String> syncStatus,
-      Value<String?> remoteRevision,
-      Value<String> placeId,
-      Value<String> regionId,
-      Value<String?> note,
-      Value<DateTime?> visitedAt,
-      Value<int> rowid,
-    });
+typedef $$SavedPlacesTableCreateCompanionBuilder = SavedPlacesCompanion Function({
+  required String id,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> syncStatus,
+  Value<String?> remoteRevision,
+  required String placeId,
+  required String regionId,
+  Value<String?> note,
+  Value<DateTime?> visitedAt,
+  Value<int> rowid,
+});
+typedef $$SavedPlacesTableUpdateCompanionBuilder = SavedPlacesCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> syncStatus,
+  Value<String?> remoteRevision,
+  Value<String> placeId,
+  Value<String> regionId,
+  Value<String?> note,
+  Value<DateTime?> visitedAt,
+  Value<int> rowid,
+});
 
-class $$SavedPlacesTableFilterComposer
-    extends Composer<_$AppDatabase, $SavedPlacesTable> {
+class $$SavedPlacesTableFilterComposer extends Composer<_$AppDatabase, $SavedPlacesTable> {
   $$SavedPlacesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4398,59 +3591,36 @@ class $$SavedPlacesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get placeId => $composableBuilder(
-    column: $table.placeId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get placeId =>
+      $composableBuilder(column: $table.placeId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get regionId => $composableBuilder(
-    column: $table.regionId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get regionId =>
+      $composableBuilder(column: $table.regionId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get note => $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get visitedAt => $composableBuilder(
-    column: $table.visitedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get visitedAt =>
+      $composableBuilder(column: $table.visitedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$SavedPlacesTableOrderingComposer
-    extends Composer<_$AppDatabase, $SavedPlacesTable> {
+class $$SavedPlacesTableOrderingComposer extends Composer<_$AppDatabase, $SavedPlacesTable> {
   $$SavedPlacesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4458,59 +3628,37 @@ class $$SavedPlacesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get placeId => $composableBuilder(
-    column: $table.placeId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get placeId =>
+      $composableBuilder(column: $table.placeId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get regionId => $composableBuilder(
-    column: $table.regionId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get regionId =>
+      $composableBuilder(column: $table.regionId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get visitedAt => $composableBuilder(
-    column: $table.visitedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get visitedAt =>
+      $composableBuilder(column: $table.visitedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$SavedPlacesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $SavedPlacesTable> {
+class $$SavedPlacesTableAnnotationComposer extends Composer<_$AppDatabase, $SavedPlacesTable> {
   $$SavedPlacesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4518,39 +3666,26 @@ class $$SavedPlacesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get deletedAt => $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get syncStatus => $composableBuilder(column: $table.syncStatus, builder: (column) => column);
 
-  GeneratedColumn<String> get remoteRevision => $composableBuilder(
-    column: $table.remoteRevision,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get remoteRevision =>
+      $composableBuilder(column: $table.remoteRevision, builder: (column) => column);
 
-  GeneratedColumn<String> get placeId =>
-      $composableBuilder(column: $table.placeId, builder: (column) => column);
+  GeneratedColumn<String> get placeId => $composableBuilder(column: $table.placeId, builder: (column) => column);
 
-  GeneratedColumn<String> get regionId =>
-      $composableBuilder(column: $table.regionId, builder: (column) => column);
+  GeneratedColumn<String> get regionId => $composableBuilder(column: $table.regionId, builder: (column) => column);
 
-  GeneratedColumn<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => column);
+  GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get visitedAt =>
-      $composableBuilder(column: $table.visitedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get visitedAt => $composableBuilder(column: $table.visitedAt, builder: (column) => column);
 }
 
 class $$SavedPlacesTableTableManager
@@ -4564,10 +3699,7 @@ class $$SavedPlacesTableTableManager
           $$SavedPlacesTableAnnotationComposer,
           $$SavedPlacesTableCreateCompanionBuilder,
           $$SavedPlacesTableUpdateCompanionBuilder,
-          (
-            SavedPlaceRow,
-            BaseReferences<_$AppDatabase, $SavedPlacesTable, SavedPlaceRow>,
-          ),
+          (SavedPlaceRow, BaseReferences<_$AppDatabase, $SavedPlacesTable, SavedPlaceRow>),
           SavedPlaceRow,
           PrefetchHooks Function()
         > {
@@ -4576,12 +3708,9 @@ class $$SavedPlacesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$SavedPlacesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$SavedPlacesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$SavedPlacesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$SavedPlacesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SavedPlacesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SavedPlacesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -4638,11 +3767,7 @@ class $$SavedPlacesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$SavedPlacesTable, SavedPlaceRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $SavedPlacesTable,
-                    SavedPlaceRow
-                  >(db, table, e),
+                  BaseReferences<_$AppDatabase, $SavedPlacesTable, SavedPlaceRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -4661,10 +3786,7 @@ typedef $$SavedPlacesTableProcessedTableManager =
       $$SavedPlacesTableAnnotationComposer,
       $$SavedPlacesTableCreateCompanionBuilder,
       $$SavedPlacesTableUpdateCompanionBuilder,
-      (
-        SavedPlaceRow,
-        BaseReferences<_$AppDatabase, $SavedPlacesTable, SavedPlaceRow>,
-      ),
+      (SavedPlaceRow, BaseReferences<_$AppDatabase, $SavedPlacesTable, SavedPlaceRow>),
       SavedPlaceRow,
       PrefetchHooks Function()
     >;
@@ -4672,12 +3794,8 @@ typedef $$SavedPlacesTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$TracksTableTableManager get tracks =>
-      $$TracksTableTableManager(_db, _db.tracks);
-  $$TrackPointsTableTableManager get trackPoints =>
-      $$TrackPointsTableTableManager(_db, _db.trackPoints);
-  $$PhotosTableTableManager get photos =>
-      $$PhotosTableTableManager(_db, _db.photos);
-  $$SavedPlacesTableTableManager get savedPlaces =>
-      $$SavedPlacesTableTableManager(_db, _db.savedPlaces);
+  $$TracksTableTableManager get tracks => $$TracksTableTableManager(_db, _db.tracks);
+  $$TrackPointsTableTableManager get trackPoints => $$TrackPointsTableTableManager(_db, _db.trackPoints);
+  $$PhotosTableTableManager get photos => $$PhotosTableTableManager(_db, _db.photos);
+  $$SavedPlacesTableTableManager get savedPlaces => $$SavedPlacesTableTableManager(_db, _db.savedPlaces);
 }

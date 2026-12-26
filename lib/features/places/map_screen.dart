@@ -120,6 +120,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   /// Room for the search bar on top and the start button below.
   static const _overviewPadding = EdgeInsets.fromLTRB(16, 72, 64, 28);
 
+  void _clearSearch() {
+    _search.clear();
+    ref.read(placeFilterProvider.notifier).setQuery('');
+    _focus.unfocus();
+  }
+
   void _flyTo(Place p) {
     final c = ref.read(mapControllerProvider);
     final s = math.max(c.scale, math.max(2.5, tierIcon[p.tier] * 1.4));
@@ -183,6 +189,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ];
     final filter = ref.watch(placeFilterProvider);
     final results = _focus.hasFocus ? ref.watch(searchResultsProvider) : const <Place>[];
+    final villageHits = _focus.hasFocus ? ref.watch(villageResultsProvider) : const <Village>[];
 
     return Stack(
       children: [
@@ -191,6 +198,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           controller: controller,
           places: places,
           loadPlan: (id) => ref.read(regionRepositoryProvider).plan(region.info, id),
+          loadTile: (key) => ref.read(regionRepositoryProvider).tile(region.info, key),
           layers: settings.layers,
           selectedPlaceId: selectedId,
           selectedTrailId: selected?.trail,
@@ -285,15 +293,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   onChanged: ref.read(placeFilterProvider.notifier).setQuery,
                   onFilter: () => showFilterSheet(context),
                 ),
-                if (results.isNotEmpty)
+                if (results.isNotEmpty || villageHits.isNotEmpty)
                   _Results(
                     results: results,
+                    villages: villageHits,
+                    query: _search.text,
                     region: region,
                     onPick: (p) {
-                      _search.clear();
-                      ref.read(placeFilterProvider.notifier).setQuery('');
-                      _focus.unfocus();
+                      _clearSearch();
                       ref.read(selectedPlaceIdProvider.notifier).select(p.id);
+                    },
+                    onPickVillage: (v) {
+                      _clearSearch();
+                      ref.read(selectedPlaceIdProvider.notifier).select(null);
+                      final c = ref.read(mapControllerProvider);
+                      c.animateTo(center: v.world, scale: math.max(c.scale, v.rank == 0 ? 7.0 : 10.0));
                     },
                   ),
               ],
@@ -366,11 +380,21 @@ class _SearchBar extends StatelessWidget {
 }
 
 class _Results extends StatelessWidget {
-  const _Results({required this.results, required this.region, required this.onPick});
+  const _Results({
+    required this.results,
+    required this.villages,
+    required this.query,
+    required this.region,
+    required this.onPick,
+    required this.onPickVillage,
+  });
 
   final List<Place> results;
+  final List<Village> villages;
+  final String query;
   final RegionData region;
   final ValueChanged<Place> onPick;
+  final ValueChanged<Village> onPickVillage;
 
   @override
   Widget build(BuildContext context) {
@@ -391,9 +415,33 @@ class _Results extends StatelessWidget {
           child: ListView.builder(
             padding: const EdgeInsets.symmetric(vertical: 4),
             shrinkWrap: true,
-            itemCount: results.length,
+            itemCount: results.length + villages.length,
             itemBuilder: (context, i) {
-              final p = results[i];
+              // settlements whose name starts with the query come first: typing a village name means "go there"
+              final nq = query
+                  .trim()
+                  .toLowerCase()
+                  .replaceAll('ä', 'a')
+                  .replaceAll('ö', 'o')
+                  .replaceAll('ü', 'u')
+                  .replaceAll('ß', 'ss');
+              final top = villages.where((v) => v.search.startsWith(nq)).toList();
+              final rest = villages.where((v) => !v.search.startsWith(nq)).toList();
+              final Object item = i < top.length
+                  ? top[i]
+                  : i < top.length + results.length
+                  ? results[i - top.length]
+                  : rest[i - top.length - results.length];
+              if (item is Village) {
+                return ListTile(
+                  dense: true,
+                  leading: const CircleAvatar(radius: 14, child: Icon(Icons.location_city_outlined, size: 16)),
+                  title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(item.kindLabel),
+                  onTap: () => onPickVillage(item),
+                );
+              }
+              final p = item as Place;
               return ListTile(
                 dense: true,
                 leading: CategoryIcon(region.categoryById[p.cat]),

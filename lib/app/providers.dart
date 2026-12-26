@@ -148,6 +148,22 @@ final searchResultsProvider = Provider<List<Place>>((ref) {
   return hits.take(30).toList();
 });
 
+/// Settlements matching the search (prefix matches first, then by size).
+final villageResultsProvider = Provider<List<Village>>((ref) {
+  final region = ref.watch(regionProvider).value;
+  final q = ref.watch(placeFilterProvider.select((f) => f.query)).trim().toLowerCase();
+  if (region == null || q.length < 2) return const [];
+  final nq = q.replaceAll('ä', 'a').replaceAll('ö', 'o').replaceAll('ü', 'u').replaceAll('ß', 'ss');
+  final hits = region.villages.where((v) => v.search.contains(nq)).toList()
+    ..sort((a, b) {
+      final pa = a.search.startsWith(nq) ? 0 : 1, pb = b.search.startsWith(nq) ? 0 : 1;
+      if (pa != pb) return pa - pb;
+      if (a.rank != b.rank) return a.rank - b.rank;
+      return (b.pop ?? 0) - (a.pop ?? 0);
+    });
+  return hits.take(8).toList();
+});
+
 class SelectionNotifier extends Notifier<String?> {
   @override
   String? build() => null;

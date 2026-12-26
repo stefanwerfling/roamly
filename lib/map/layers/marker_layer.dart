@@ -21,31 +21,43 @@ class MarkerCache {
 
   Path icon(PlaceCategory c) => _icons.putIfAbsent(c.id, () => parseSvgPathData(c.icon));
 
-  TextPainter label(String key, String text, double size, Color color, Color halo, {FontWeight weight = FontWeight.w600}) {
+  TextPainter label(
+    String key,
+    String text,
+    double size,
+    Color color,
+    Color halo, {
+    FontWeight weight = FontWeight.w600,
+  }) {
     final hit = _labels[key];
     if (hit != null) return hit;
     if (_labels.length > 600) _labels.clear();
     final tp = TextPainter(
-      text: TextSpan(children: [
-        TextSpan(
-          text: text,
-          style: TextStyle(
-            fontSize: size,
-            fontWeight: weight,
-            foreground: Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = size * 0.35
-              ..strokeJoin = StrokeJoin.round
-              ..color = halo,
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: text,
+            style: TextStyle(
+              fontSize: size,
+              fontWeight: weight,
+              foreground: Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = size * 0.35
+                ..strokeJoin = StrokeJoin.round
+                ..color = halo,
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
     )..layout(maxWidth: 180);
     final fg = TextPainter(
-      text: TextSpan(text: text, style: TextStyle(fontSize: size, fontWeight: weight, color: color)),
+      text: TextSpan(
+        text: text,
+        style: TextStyle(fontSize: size, fontWeight: weight, color: color),
+      ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
@@ -83,6 +95,7 @@ class MarkerLayerPainter extends CustomPainter {
     required this.cache,
     this.selected,
     this.saved = const {},
+    this.villages = const [],
   }) : super(repaint: camera);
 
   final MapController camera;
@@ -94,6 +107,12 @@ class MarkerLayerPainter extends CustomPainter {
   final MarkerCache cache;
   final String? selected;
   final Set<String> saved;
+
+  /// Settlement names, labelled after the places (lower priority) from [villageFrom] on.
+  final List<Village> villages;
+
+  /// Zoom from which a settlement of a rank (town, village, suburb, hamlet) gets its name.
+  static const villageFrom = [2.6, 5.0, 8.0, 11.0];
 
   double get _grow => math.pow(camera.scale, 0.12).toDouble().clamp(0.85, 1.3);
 
@@ -127,9 +146,7 @@ class MarkerLayerPainter extends CustomPainter {
     // Declutter: most important first; a marker overlapping an already placed one becomes a dot
     // (saved places always keep their marker).
     full.sort((a, b) => a.$1.tier.compareTo(b.$1.tier));
-    final placed = <(Offset, double)>[
-      if (selPos != null && sel != null) (selPos, tierRadius[sel.tier] * g * 1.15),
-    ];
+    final placed = <(Offset, double)>[if (selPos != null && sel != null) (selPos, tierRadius[sel.tier] * g * 1.15)];
     final kept = <(Place, Offset)>[];
     for (final e in full) {
       final (p, pos) = e;
@@ -173,18 +190,74 @@ class MarkerLayerPainter extends CustomPainter {
     ];
     // labels avoid markers too
     final taken = <Rect>[for (final (c, r) in placed) Rect.fromCircle(center: c, radius: r * 0.9)];
-    for (final (p, pos, r) in labelled) {
+    void label(Place p, Offset pos, double r) {
       final fs = p.tier == 0 ? 12.5 : 11.5;
       final key = '${p.id}/${style.dark}';
-      final halo = cache.label(key, p.name, fs, style.label, style.halo, weight: p.tier == 0 ? FontWeight.w700 : FontWeight.w600);
+      final halo = cache.label(
+        key,
+        p.name,
+        fs,
+        style.label,
+        style.halo,
+        weight: p.tier == 0 ? FontWeight.w700 : FontWeight.w600,
+      );
       final at = Offset(pos.dx - halo.width / 2, pos.dy + r + 2);
       final rect = at & halo.size;
-      if (p.id != selected && taken.any((t) => t.overlaps(rect))) continue;
+      if (p.id != selected && taken.any((t) => t.overlaps(rect))) return;
       taken.add(rect);
       halo.paint(canvas, at);
       cache.fg(key).paint(canvas, at);
     }
+
+    // Order: selected, highlights and saved places, then settlement names (orientation), then all other places.
+    bool important(Place p) => p.id == selected || p.tier <= 1 || saved.contains(p.id);
+    for (final (p, pos, r) in labelled) {
+      if (important(p)) label(p, pos, r);
+    }
+    _villageLabels(canvas, size, taken);
+    for (final (p, pos, r) in labelled) {
+      if (!important(p)) label(p, pos, r);
+    }
     cache.drawn = drawn;
+  }
+
+  void _villageLabels(Canvas canvas, Size size, List<Rect> taken) {
+    final s = camera.scale;
+    if (villages.isEmpty || s < villageFrom[0]) return;
+    final vp = (Offset.zero & size).inflate(40);
+    var n = 0;
+    // villages are sorted by rank and population, so important ones claim their space first
+    for (final v in villages) {
+      final rank = v.rank;
+      if (s < villageFrom[rank]) continue;
+      final pos = camera.toScreen(v.world);
+      if (!vp.contains(pos)) continue;
+      final fs = rank == 0 ? 13.0 : (rank == 1 ? 12.0 : 11.0);
+      final key = 'v:${v.name}/$rank/${style.dark}';
+      final halo = cache.label(
+        key,
+        v.name,
+        fs,
+        style.cText,
+        style.halo,
+        weight: rank == 0 ? FontWeight.w700 : (rank == 1 ? FontWeight.w600 : FontWeight.w500),
+      );
+      // centred on the point; if a marker sits there (often the village church), try above, then below
+      final h = halo.height;
+      Offset? at;
+      for (final dy in [-h / 2, -h - 16, 16.0]) {
+        final cand = Offset(pos.dx - halo.width / 2, pos.dy + dy);
+        final rect = (cand & halo.size).inflate(3);
+        if (taken.any((t) => t.overlaps(rect))) continue;
+        taken.add(rect);
+        at = cand;
+        break;
+      }
+      if (at == null) continue;
+      halo.paint(canvas, at);
+      cache.fg(key).paint(canvas, at);
+      if (++n > 120) break;
+    }
   }
 
   void _marker(Canvas canvas, Place p, Offset pos, double r, {required bool selected}) {
@@ -202,7 +275,11 @@ class MarkerLayerPainter extends CustomPainter {
       );
     }
     canvas.drawCircle(pos.translate(0, 1), r + 1.5, Paint()..color = const Color(0x33000000));
-    canvas.drawCircle(pos, r + 1.5, Paint()..color = selected ? (style.dark ? const Color(0xffffffff) : const Color(0xff24231f)) : style.markerRing);
+    canvas.drawCircle(
+      pos,
+      r + 1.5,
+      Paint()..color = selected ? (style.dark ? const Color(0xffffffff) : const Color(0xff24231f)) : style.markerRing,
+    );
     canvas.drawCircle(pos, r, Paint()..color = color);
     if (cat != null) {
       final k = r * 2 * 0.62 / 24;
@@ -235,6 +312,9 @@ class MarkerLayerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(MarkerLayerPainter old) =>
-      old.places != places || old.selected != selected || old.saved != saved || old.style != style;
+      old.places != places ||
+      old.selected != selected ||
+      old.saved != saved ||
+      old.style != style ||
+      old.villages != villages;
 }
-

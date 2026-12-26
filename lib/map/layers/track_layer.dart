@@ -1,4 +1,3 @@
-
 import 'package:flutter/rendering.dart';
 
 import '../map_controller.dart';
@@ -72,7 +71,7 @@ class TrackLayerPainter extends WorldPainter {
 /// Own position: dot, accuracy circle, heading wedge.
 class LocationLayerPainter extends CustomPainter {
   LocationLayerPainter({required this.camera, required this.style, this.world, this.accuracyWorld = 0, this.heading})
-      : super(repaint: camera);
+    : super(repaint: camera);
 
   final MapController camera;
   final MapStyle style;

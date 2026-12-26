@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../core/geo/latlng.dart';
 import '../data/regions/region_models.dart';
 import 'layers/base_layer.dart';
 import 'layers/marker_layer.dart';
@@ -28,6 +29,7 @@ class RoamlyMap extends StatefulWidget {
     required this.controller,
     required this.places,
     required this.loadPlan,
+    this.loadTile,
     this.layers = const MapLayers(),
     this.selectedPlaceId,
     this.selectedTrailId,
@@ -46,6 +48,9 @@ class RoamlyMap extends StatefulWidget {
   final MapController controller;
   final List<Place> places;
   final Future<TownPlan> Function(String id) loadPlan;
+
+  /// Loads a detail tile by key (see [tileKeyOf]); null = no detail tiles.
+  final Future<TownPlan> Function(String key)? loadTile;
   final MapLayers layers;
   final String? selectedPlaceId;
   final String? selectedTrailId;
@@ -69,6 +74,9 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
   final _plans = <String, PlanPaths>{};
   final _loading = <String>{};
   List<PlanPaths> _planList = const [];
+  final _tiles = <String, PlanPaths>{};
+  final _tileLoading = <String>{};
+  List<PlanPaths> _tileList = const [];
   double _startScale = 1;
   Offset _lastFocal = Offset.zero;
   Offset? _doubleTapAt;
@@ -89,6 +97,8 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
       _paths = BaseMapPaths(widget.region.geometry);
       _plans.clear();
       _planList = const [];
+      _tiles.clear();
+      _tileList = const [];
     }
     if (old.controller != widget.controller) {
       old.controller
@@ -108,8 +118,63 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  static const _maxTiles = 30;
+
+  /// Loads the detail tiles in view (plus a margin) once zoomed in far enough; drops far ones beyond [_maxTiles].
+  void _watchTiles() {
+    final load = widget.loadTile;
+    final c = widget.controller;
+    final keys = widget.region.tileKeys;
+    if (load == null || keys.isEmpty || c.size == Size.zero || detailAreaAlpha(c.scale) <= 0) return;
+    final vp = c.viewport;
+    final proj = widget.region.projection;
+    final nw = proj.unproject(vp.topLeft), se = proj.unproject(vp.bottomRight);
+    final mLon = (se.lon - nw.lon) * 0.15, mLat = (nw.lat - se.lat) * 0.15;
+    final x0 = ((nw.lon - mLon) * 10).floor(), x1 = ((se.lon + mLon) * 10).floor();
+    final y0 = ((se.lat - mLat) * 10).floor(), y1 = ((nw.lat + mLat) * 10).floor();
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > _maxTiles) return;
+    final centre = proj.unproject(c.center);
+    final wanted = <String>[
+      for (var x = x0; x <= x1; x++)
+        for (var y = y0; y <= y1; y++)
+          if (keys.contains('${x}_$y')) '${x}_$y',
+    ]..sort((a, b) => _tileDist(a, centre).compareTo(_tileDist(b, centre)));
+    for (final key in wanted) {
+      if (_tiles.containsKey(key) || _tileLoading.contains(key)) continue;
+      if (_tileLoading.length >= 3) break;
+      _tileLoading.add(key);
+      load(key)
+          .then((tile) {
+            if (!mounted) return;
+            setState(() {
+              _tiles[key] = PlanPaths(tile);
+              if (_tiles.length > _maxTiles) {
+                final now = proj.unproject(widget.controller.center);
+                final far = _tiles.keys.toList()..sort((a, b) => _tileDist(b, now).compareTo(_tileDist(a, now)));
+                for (final k in far.take(_tiles.length - _maxTiles)) {
+                  _tiles.remove(k);
+                }
+              }
+              _tileList = _tiles.values.toList();
+            });
+          })
+          .whenComplete(() {
+            _tileLoading.remove(key);
+            if (mounted) _watchTiles();
+          });
+    }
+  }
+
+  static double _tileDist(String key, LatLng at) {
+    final i = key.indexOf('_');
+    final x = int.parse(key.substring(0, i)), y = int.parse(key.substring(i + 1));
+    final dx = (x + 0.5) / 10 - at.lon, dy = (y + 0.5) / 10 - at.lat;
+    return dx * dx + dy * dy;
+  }
+
   /// Loads the plan of the town in view once zoomed in close enough.
   void _watchPlans() {
+    _watchTiles();
     final c = widget.controller;
     if (c.scale < cityFrom - 1 || c.size == Size.zero) return;
     final vp = c.viewport;
@@ -200,7 +265,15 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
               children: [
                 RepaintBoundary(
                   child: CustomPaint(
-                    painter: BaseLayerPainter(c, paths: _paths, style: style, layers: widget.layers),
+                    painter: BaseLayerPainter(
+                      c,
+                      paths: _paths,
+                      style: style,
+                      layers: widget.layers,
+                      tiles: _tileList,
+                      hasDetail: widget.loadTile != null && widget.region.tileKeys.isNotEmpty,
+                      metre: metre,
+                    ),
                   ),
                 ),
                 RepaintBoundary(
@@ -234,6 +307,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
                       cache: _markers,
                       selected: widget.selectedPlaceId,
                       saved: widget.saved,
+                      villages: widget.region.villages,
                     ),
                   ),
                 ),

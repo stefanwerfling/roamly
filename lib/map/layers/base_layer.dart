@@ -21,29 +21,29 @@ class MapLayers {
   final bool roads, rail, trails, parks, kreise;
 
   MapLayers copyWith({bool? roads, bool? rail, bool? trails, bool? parks, bool? kreise}) => MapLayers(
-        roads: roads ?? this.roads,
-        rail: rail ?? this.rail,
-        trails: trails ?? this.trails,
-        parks: parks ?? this.parks,
-        kreise: kreise ?? this.kreise,
-      );
+    roads: roads ?? this.roads,
+    rail: rail ?? this.rail,
+    trails: trails ?? this.trails,
+    parks: parks ?? this.parks,
+    kreise: kreise ?? this.kreise,
+  );
 }
 
 /// Paths of the state map, built once per region.
 class BaseMapPaths {
   BaseMapPaths(RegionGeometry g)
-      : outline = TiledPath.simple(g.outline.lines, close: true),
-        states = TiledPath(g.states),
-        kreise = TiledPath(g.kreise),
-        lakes = TiledPath.simple(g.lakes.expand((l) => l.lines), close: true),
-        parks = TiledPath.simple(g.parks.expand((l) => l.lines), close: true),
-        riversBig = TiledPath(Shape(g.rivers.where(_isBig).expand((r) => r.lines).toList())),
-        riversSmall = TiledPath(Shape(g.rivers.where((r) => !_isBig(r)).expand((r) => r.lines).toList())),
-        motorway = TiledPath(g.roads['motorway'] ?? Shape(const [])),
-        trunk = TiledPath(g.roads['trunk'] ?? Shape(const [])),
-        primary = TiledPath(Shape([...?g.roads['primary']?.lines, ...?g.roads['secondary']?.lines])),
-        rail = TiledPath(g.rail),
-        trails = {for (final t in g.trails) t.id: (t.shape.bounds, TiledPath.simple(t.shape.lines))};
+    : outline = TiledPath.simple(g.outline.lines, close: true),
+      states = TiledPath(g.states),
+      kreise = TiledPath(g.kreise),
+      lakes = TiledPath.simple(g.lakes.expand((l) => l.lines), close: true),
+      parks = TiledPath.simple(g.parks.expand((l) => l.lines), close: true),
+      riversBig = TiledPath(Shape(g.rivers.where(_isBig).expand((r) => r.lines).toList())),
+      riversSmall = TiledPath(Shape(g.rivers.where((r) => !_isBig(r)).expand((r) => r.lines).toList())),
+      motorway = TiledPath(g.roads['motorway'] ?? Shape(const [])),
+      trunk = TiledPath(g.roads['trunk'] ?? Shape(const [])),
+      primary = TiledPath(Shape([...?g.roads['primary']?.lines, ...?g.roads['secondary']?.lines])),
+      rail = TiledPath(g.rail),
+      trails = {for (final t in g.trails) t.id: (t.shape.bounds, TiledPath.simple(t.shape.lines))};
 
   final Path outline;
   final TiledPath states, kreise;
@@ -55,7 +55,18 @@ class BaseMapPaths {
   static const _big = {
     'Saale', 'Werra', 'Unstrut', 'Weiße Elster', 'Ilm', 'Gera', 'Schwarza', 'Helme', 'Wipper', 'Pleiße', 'Hörsel', //
     'Orla', 'Wilde Gera', 'Zahme Gera', 'Felda', 'Ulster', 'Itz', 'Steinach', 'Loquitz', 'Sormitz', 'Zorge', 'Leine',
-    'Wipfra', 'Apfelstädt', 'Nesse', 'Schleuse', 'Hasel', 'Lauter', 'Roda', 'Sprotte', 'Weida', 'Göltzsch', 'Main', 'Fulda',
+    'Wipfra',
+    'Apfelstädt',
+    'Nesse',
+    'Schleuse',
+    'Hasel',
+    'Lauter',
+    'Roda',
+    'Sprotte',
+    'Weida',
+    'Göltzsch',
+    'Main',
+    'Fulda',
   };
   static bool _isBig(Shape r) => _big.contains(r.name);
 }
@@ -90,24 +101,49 @@ Paint _fill(Color c) => Paint()
 
 Color _a(Color c, double a) => c.withValues(alpha: c.a * a);
 
+/// Zoom where the detail tiles (forest, settlements, small roads, tracks, paths) fade in.
+double detailAreaAlpha(double s) => _clamp01((s - 3.5) / 1.5);
+double detailRoadAlpha(double s) => _clamp01((s - 5) / 2);
+double detailTrackAlpha(double s) => _clamp01((s - 7) / 3);
+double detailPathAlpha(double s) => _clamp01((s - 10) / 4);
+
 class BaseLayerPainter extends WorldPainter {
-  BaseLayerPainter(super.camera, {required this.paths, required this.style, required this.layers});
+  BaseLayerPainter(
+    super.camera, {
+    required this.paths,
+    required this.style,
+    required this.layers,
+    this.tiles = const [],
+    this.hasDetail = false,
+    this.metre = 0,
+  });
 
   final BaseMapPaths paths;
   final MapStyle style;
   final MapLayers layers;
+
+  /// Loaded detail tiles (same structure as town plans).
+  final List<PlanPaths> tiles;
+
+  /// The region has detail tiles: then roads and rivers of the state map stay visible when zoomed in (outside the
+  /// town plans nothing else would draw them).
+  final bool hasDetail;
+
+  /// World units per metre.
+  final double metre;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, _fill(style.land));
     withWorld(canvas, size, (s, vp) {
       final u = 1 / s;
-      final ca = cityAlpha(s);
+      final ca = hasDetail ? 0.0 : cityAlpha(s);
       final p = paths, st = style;
       canvas.drawPath(p.outline, _fill(st.th));
       if (layers.parks && s < 9) {
         canvas.drawPath(p.parks, _fill(st.park));
       }
+      _tileFills(canvas, s, vp);
       if (layers.kreise) p.kreise.draw(canvas, vp, _stroke(st.kreis, 1.0 * u));
       p.states.draw(canvas, vp, _stroke(st.landLine, 1.2 * u));
       canvas.drawPath(p.lakes, _fill(st.lake));
@@ -115,6 +151,7 @@ class BaseLayerPainter extends WorldPainter {
         p.riversSmall.draw(canvas, vp, _stroke(st.river, math.min(2.5 * u, math.max(0.7 * u, 1.2 * math.pow(u, 0.7)))));
       }
       p.riversBig.draw(canvas, vp, _stroke(st.river, math.min(4 * u, math.max(1.4 * u, 2.4 * math.pow(u, 0.6)))));
+      _tileLines(canvas, s, vp);
 
       if ((layers.rail && s > 1.1 && ca < 1) || (layers.roads && ca < 1)) {
         canvas.save();
@@ -143,9 +180,67 @@ class BaseLayerPainter extends WorldPainter {
     });
   }
 
+  void _tileFills(Canvas canvas, double s, Rect vp) {
+    final a = detailAreaAlpha(s);
+    if (a <= 0 || tiles.isEmpty) return;
+    final st = style;
+    final settlement = _fill(_a(st.cSettlement, a)), green = _fill(_a(st.cGreen, a));
+    final forest = _fill(_a(st.cForest, a)), water = _fill(_a(st.cWater, a));
+    for (final t in tiles) {
+      if (!t.plan.bounds.overlaps(vp)) continue;
+      t.fills['settlement']!.draw(canvas, vp, settlement);
+      t.fills['green']!.draw(canvas, vp, green);
+      t.fills['forest']!.draw(canvas, vp, forest);
+      t.fills['water']!.draw(canvas, vp, water);
+    }
+  }
+
+  void _tileLines(Canvas canvas, double s, Rect vp) {
+    if (tiles.isEmpty) return;
+    final u = 1 / s;
+    double w(double metres, double minPx) => math.max(metres * metre, minPx * u);
+    final st = style;
+    final ar = detailRoadAlpha(s), at = detailTrackAlpha(s), ap = detailPathAlpha(s), aa = detailAreaAlpha(s);
+    if (aa <= 0) return;
+    final visible = [
+      for (final t in tiles)
+        if (t.plan.bounds.overlaps(vp)) t,
+    ];
+    final stream = _stroke(_a(st.cWater, aa), w(2.5, 0.7));
+    for (final t in visible) {
+      t.lines['stream']!.draw(canvas, vp, stream);
+    }
+    if (ap > 0) {
+      final foot = _stroke(_a(st.cFoot, ap * 0.9), w(1.5, 0.9));
+      for (final t in visible) {
+        t.lines['path']!.draw(canvas, vp, foot);
+      }
+    }
+    if (at > 0) {
+      final track = _stroke(_a(st.cTrack, at), w(2.5, 1.0));
+      for (final t in visible) {
+        t.lines['track']!.draw(canvas, vp, track);
+      }
+    }
+    if (ar > 0) {
+      final cas = _stroke(_a(st.cCase, ar), w(8, 1.8)), fill = _stroke(_a(st.cMinor, ar), w(6, 1.0));
+      for (final t in visible) {
+        t.lines['minor']!.draw(canvas, vp, cas);
+      }
+      for (final t in visible) {
+        t.lines['minor']!.draw(canvas, vp, fill);
+      }
+    }
+  }
+
   @override
   bool shouldRepaint(BaseLayerPainter old) =>
-      old.paths != paths || old.style != style || old.layers != layers || old.camera != camera;
+      old.paths != paths ||
+      old.style != style ||
+      old.layers != layers ||
+      old.camera != camera ||
+      old.tiles != tiles ||
+      old.hasDetail != hasDetail;
 }
 
 /// Hiking trails: all thin once zoomed in, the selected one bold at any zoom.
@@ -183,14 +278,25 @@ class TrailLayerPainter extends WorldPainter {
 /// Paths of one town plan.
 class PlanPaths {
   PlanPaths(this.plan)
-      : fills = {
-          for (final k in const ['forest', 'green', 'cemetery', 'pitch', 'water', 'building'])
-            k: TiledPath(plan.layers[k] ?? Shape(const []), cell: 4, close: true),
-        },
-        lines = {
-          for (final k in const ['river', 'stream', 'path', 'minor', 'pedestrian', 'major', 'tram', 'rail', 'wall'])
-            k: TiledPath(plan.layers[k] ?? Shape(const []), cell: 4),
-        };
+    : fills = {
+        for (final k in const ['settlement', 'forest', 'green', 'cemetery', 'pitch', 'water', 'building'])
+          k: TiledPath(plan.layers[k] ?? Shape(const []), cell: 4, close: true),
+      },
+      lines = {
+        for (final k in const [
+          'river',
+          'stream',
+          'track',
+          'path',
+          'minor',
+          'pedestrian',
+          'major',
+          'tram',
+          'rail',
+          'wall',
+        ])
+          k: TiledPath(plan.layers[k] ?? Shape(const []), cell: 4),
+      };
 
   final TownPlan plan;
   final Map<String, TiledPath> fills;

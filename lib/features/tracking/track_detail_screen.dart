@@ -167,6 +167,7 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
                       controller: _map,
                       places: const [],
                       loadPlan: (id) => ref.read(regionRepositoryProvider).plan(region.info, id),
+                      loadTile: (key) => ref.read(regionRepositoryProvider).tile(region.info, key),
                       tracks: [TrackLine(id: track.id, segments: segments, highlighted: true)],
                       photos: mapPhotosOf(photos, region),
                       onPhotosTap: (list) => context.push(

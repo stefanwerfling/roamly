@@ -9,8 +9,8 @@ import 'package:flutter/scheduler.dart';
 /// jsNGraph's scale, so the zoom thresholds carry over).
 class MapController extends ChangeNotifier {
   MapController({Offset center = Offset.zero, double scale = 0.3})
-      : _center = center, // ignore: prefer_initializing_formals
-        _scale = scale; // ignore: prefer_initializing_formals
+    : _center = center, // ignore: prefer_initializing_formals
+      _scale = scale; // ignore: prefer_initializing_formals
 
   static const minScale = 0.12;
   static const maxScale = 90.0;
@@ -106,8 +106,7 @@ class MapController extends ChangeNotifier {
       _center = Offset.lerp(c0, c1, e)!;
       notifyListeners();
       if (t >= 1) _stop();
-    })
-      ..start();
+    })..start();
   }
 
   /// Inertia after a fling: [velocity] in screen px/s.
@@ -124,8 +123,7 @@ class MapController extends ChangeNotifier {
       _center -= v * dt / _scale;
       notifyListeners();
       if (v.distance < 20) _stop();
-    })
-      ..start();
+    })..start();
   }
 
   /// Fits a world rectangle into the view.

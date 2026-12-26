@@ -16,6 +16,8 @@ class RegionInfo {
     required this.placesAsset,
     required this.categoriesAsset,
     required this.plansDir,
+    this.tilesDir,
+    this.villagesAsset,
   });
 
   final String id;
@@ -30,19 +32,25 @@ class RegionInfo {
   final String categoriesAsset;
   final String plansDir;
 
+  /// Detail tiles (paths, tracks, small roads, forest, water, settlements); null when the region has none yet.
+  final String? tilesDir;
+  final String? villagesAsset;
+
   Projection get projection => Projection(lat0: center.lat, lon0: center.lon);
 
   factory RegionInfo.fromJson(Map<String, dynamic> j) => RegionInfo(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        country: j['country'] as String,
-        center: LatLng.fromJson(j['center'] as Map<String, dynamic>),
-        bbox: (j['bbox'] as List).map((e) => (e as num).toDouble()).toList(),
-        baseAsset: j['base'] as String,
-        placesAsset: j['places'] as String,
-        categoriesAsset: j['categories'] as String,
-        plansDir: j['plans'] as String,
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    country: j['country'] as String,
+    center: LatLng.fromJson(j['center'] as Map<String, dynamic>),
+    bbox: (j['bbox'] as List).map((e) => (e as num).toDouble()).toList(),
+    baseAsset: j['base'] as String,
+    placesAsset: j['places'] as String,
+    categoriesAsset: j['categories'] as String,
+    plansDir: j['plans'] as String,
+    tilesDir: j['tiles'] as String?,
+    villagesAsset: j['villages'] as String?,
+  );
 }
 
 class PlaceCategory {
@@ -56,11 +64,11 @@ class PlaceCategory {
   final String icon;
 
   factory PlaceCategory.fromJson(Map<String, dynamic> j) => PlaceCategory(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        color: Color(int.parse((j['color'] as String).substring(1), radix: 16) | 0xff000000),
-        icon: j['icon'] as String,
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    color: Color(int.parse((j['color'] as String).substring(1), radix: 16) | 0xff000000),
+    icon: j['icon'] as String,
+  );
 }
 
 /// A destination on the map (curated highlight, OSM place or hiking trail).
@@ -246,6 +254,52 @@ class RegionGeometry {
 
 /// A town plan, loaded on demand. Layers: building, major, minor, pedestrian, path, rail, tram, water, waterway,
 /// green, forest, cemetery, pitch, wall.
+/// A named settlement (town, village, hamlet …) for labels and search.
+class Village {
+  Village({required this.name, required this.kind, required this.lat, required this.lon, required this.world, this.pop})
+    : search = Place._norm(name);
+
+  final String name;
+
+  /// OSM place type: town, village, suburb, hamlet, isolated_dwelling.
+  final String kind;
+  final double lat, lon;
+  final Offset world;
+  final int? pop;
+  final String search;
+
+  /// 0 = town … 3 = hamlet; smaller ranks are labelled earlier when zooming in.
+  int get rank => switch (kind) {
+    'town' => 0,
+    'village' => 1,
+    'suburb' => 2,
+    _ => 3,
+  };
+
+  String get kindLabel => switch (kind) {
+    'town' => 'Stadt',
+    'village' => 'Dorf',
+    'suburb' => 'Ortsteil',
+    'hamlet' => 'Weiler',
+    _ => 'Siedlung',
+  };
+
+  factory Village.fromJson(Map<String, dynamic> j, Projection p) {
+    final lat = (j['lat'] as num).toDouble(), lon = (j['lon'] as num).toDouble();
+    return Village(
+      name: j['n'] as String,
+      kind: j['k'] as String,
+      lat: lat,
+      lon: lon,
+      world: p.project(lat, lon),
+      pop: j['pop'] as int?,
+    );
+  }
+}
+
+/// Key of the detail tile containing a coordinate (0.1° grid, as written by tool/import_osm_tiles.py).
+String tileKeyOf(double lat, double lon) => '${(lon * 10 + 1e-9).floor()}_${(lat * 10 + 1e-9).floor()}';
+
 class TownPlan {
   const TownPlan({required this.id, required this.name, required this.layers, required this.bounds});
 
@@ -262,15 +316,21 @@ class RegionData {
     required this.categories,
     required this.places,
     required this.geometry,
-  })  : categoryById = {for (final c in categories) c.id: c},
-        placeById = {for (final p in places) p.id: p},
-        trailById = {for (final t in geometry.trails) t.id: t};
+    this.villages = const [],
+    this.tileKeys = const {},
+  }) : categoryById = {for (final c in categories) c.id: c},
+       placeById = {for (final p in places) p.id: p},
+       trailById = {for (final t in geometry.trails) t.id: t};
 
   final RegionInfo info;
   final Projection projection;
   final List<PlaceCategory> categories;
   final List<Place> places;
   final RegionGeometry geometry;
+  final List<Village> villages;
+
+  /// Detail tiles that exist for this region (see [tileKeyOf]).
+  final Set<String> tileKeys;
   final Map<String, PlaceCategory> categoryById;
   final Map<String, Place> placeById;
   final Map<String, Trail> trailById;

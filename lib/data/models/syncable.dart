@@ -40,13 +40,13 @@ abstract interface class Syncable {
 
 /// JSON helpers shared by the models.
 Map<String, dynamic> syncFieldsToJson(Syncable s) => {
-      'id': s.id,
-      'createdAt': s.createdAt.toUtc().toIso8601String(),
-      'updatedAt': s.updatedAt.toUtc().toIso8601String(),
-      'deletedAt': s.deletedAt?.toUtc().toIso8601String(),
-      'syncStatus': s.syncStatus.name,
-      'remoteRevision': s.remoteRevision,
-    };
+  'id': s.id,
+  'createdAt': s.createdAt.toUtc().toIso8601String(),
+  'updatedAt': s.updatedAt.toUtc().toIso8601String(),
+  'deletedAt': s.deletedAt?.toUtc().toIso8601String(),
+  'syncStatus': s.syncStatus.name,
+  'remoteRevision': s.remoteRevision,
+};
 
 DateTime parseTime(Object? v) => DateTime.parse(v as String).toLocal();
 

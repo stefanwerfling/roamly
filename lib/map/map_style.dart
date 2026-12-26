@@ -38,6 +38,9 @@ class MapStyle {
     required this.cTram,
     required this.cRail,
     required this.cText,
+    required this.cTrack,
+    required this.cFoot,
+    required this.cSettlement,
     required this.track,
     required this.trackLive,
     required this.location,
@@ -48,6 +51,9 @@ class MapStyle {
   final Color trail, label, halo, markerRing;
   final Color cBuilding, cBuildingLine, cMinor, cCase, cMajor, cMajorCase, cPed, cPath, cGreen, cForest, cCemetery;
   final Color cPitch, cWater, cWall, cTram, cRail, cText;
+
+  /// Detail tiles: farm/forest tracks, foot paths, settlement areas.
+  final Color cTrack, cFoot, cSettlement;
   final Color track, trackLive, location;
 
   static const light = MapStyle(
@@ -86,6 +92,9 @@ class MapStyle {
     cTram: Color(0xffa07a9a),
     cRail: Color(0xff8a847a),
     cText: Color(0xff5d574c),
+    cTrack: Color(0xffa48a62),
+    cFoot: Color(0xffc0573f),
+    cSettlement: Color(0xffebe3d3),
     track: Color(0xff7656b8),
     trackLive: Color(0xffc8553d),
     location: Color(0xff1f6fd1),
@@ -112,14 +121,14 @@ class MapStyle {
     markerRing: Color(0xff1f262d),
     cBuilding: Color(0xff363e47),
     cBuildingLine: Color(0xff434c56),
-    cMinor: Color(0xff4a525c),
+    cMinor: Color(0xff59626d),
     cCase: Color(0xff2a3138),
     cMajor: Color(0xff9a7d45),
     cMajorCase: Color(0xff5b4a2a),
     cPed: Color(0xff3c434b),
     cPath: Color(0xff6b675e),
-    cGreen: Color(0xff233226),
-    cForest: Color(0xff1f3022),
+    cGreen: Color(0xff25352a),
+    cForest: Color(0xff223a28),
     cCemetery: Color(0xff25302a),
     cPitch: Color(0xff2a3a2b),
     cWater: Color(0xff24506f),
@@ -127,6 +136,9 @@ class MapStyle {
     cTram: Color(0xff8a6a86),
     cRail: Color(0xff77716a),
     cText: Color(0xffb6b0a4),
+    cTrack: Color(0xff8a7658),
+    cFoot: Color(0xffd0846c),
+    cSettlement: Color(0xff2f353d),
     track: Color(0xffa98be6),
     trackLive: Color(0xfff08a6c),
     location: Color(0xff5aa2ff),
