@@ -20,7 +20,6 @@ import 'category_icon.dart';
 import 'filter_sheet.dart';
 import 'place_sheet.dart';
 
-
 /// Finished tracks as map lines (loaded when the track list changes).
 final trackLinesProvider = FutureProvider<List<TrackLine>>((ref) async {
   final region = await ref.watch(regionProvider.future);
@@ -47,10 +46,14 @@ List<List<Offset>> segmentsOf(List<TrackPoint> points, RegionData region) {
 }
 
 List<MapPhoto> mapPhotosOf(List<Photo> photos, RegionData region) => [
-      for (final p in photos)
-        if (p.lat != null && p.lon != null)
-          MapPhoto(id: p.id, world: region.projection.project(p.lat!, p.lon!), thumbPath: AppPaths.instance.abs(p.thumbPath)),
-    ];
+  for (final p in photos)
+    if (p.lat != null && p.lon != null)
+      MapPhoto(
+        id: p.id,
+        world: region.projection.project(p.lat!, p.lon!),
+        thumbPath: AppPaths.instance.abs(p.thumbPath),
+      ),
+];
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -68,7 +71,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _backFromNavigation);
+    _lifecycle = AppLifecycleListener(
+      onHide: () => ref.read(locationProvider.notifier).setBackground(true),
+      onShow: () => ref.read(locationProvider.notifier).setBackground(false),
+      onResume: _backFromNavigation,
+    );
     _focus.addListener(() => setState(() {}));
     Future.microtask(() => ref.read(locationProvider.notifier).resumeIfAllowed());
   }
@@ -84,7 +91,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Bei ${place.name} angekommen?'),
-        content: const Text('Starte die Aufzeichnung, sobald du losläufst. Fotos kannst du unterwegs direkt hinzufügen.'),
+        content: const Text(
+          'Starte die Aufzeichnung, sobald du losläufst. Fotos kannst du unterwegs direkt hinzufügen.',
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Später')),
           FilledButton.icon(
@@ -141,12 +150,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       if (p != null) _flyTo(p);
     });
     return regionAsync.when(
-      loading: () => const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        CircularProgressIndicator(),
-        SizedBox(height: 12),
-        Text('Karte wird geladen …'),
-      ])),
-      error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Karte konnte nicht geladen werden:\n$e'))),
+      loading: () => const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [CircularProgressIndicator(), SizedBox(height: 12), Text('Karte wird geladen …')],
+        ),
+      ),
+      error: (e, _) => Center(
+        child: Padding(padding: const EdgeInsets.all(24), child: Text('Karte konnte nicht geladen werden:\n$e')),
+      ),
       data: _buildMap,
     );
   }
@@ -222,8 +234,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         Positioned(
           left: 8,
           bottom: 4,
-          child: Text('© OpenStreetMap-Mitwirkende',
-              style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55))),
+          child: Text(
+            '© OpenStreetMap-Mitwirkende',
+            style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55)),
+          ),
         ),
         // bottom: place card / tracking panel / start button
         Positioned(
@@ -242,19 +256,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 : selected != null
                 ? PlaceCard(key: ValueKey(selected.id), place: selected, region: region)
                 : tracking.active
-                    ? const TrackingPanel(key: ValueKey('tracking'))
-                    : Padding(
-                        key: const ValueKey('start'),
-                        padding: const EdgeInsets.only(bottom: 22),
-                        child: Center(
-                          child: FloatingActionButton.extended(
-                            heroTag: 'start-hike',
-                            onPressed: () => startHike(context, ref),
-                            icon: const Icon(Icons.hiking),
-                            label: const Text('Wanderung starten'),
-                          ),
-                        ),
+                ? const TrackingPanel(key: ValueKey('tracking'))
+                : Padding(
+                    key: const ValueKey('start'),
+                    padding: const EdgeInsets.only(bottom: 22),
+                    child: Center(
+                      child: FloatingActionButton.extended(
+                        heroTag: 'start-hike',
+                        onPressed: () => startHike(context, ref),
+                        icon: const Icon(Icons.hiking),
+                        label: const Text('Wanderung starten'),
                       ),
+                    ),
+                  ),
           ),
         ),
         // search + filter
@@ -271,12 +285,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   onChanged: ref.read(placeFilterProvider.notifier).setQuery,
                   onFilter: () => showFilterSheet(context),
                 ),
-                if (results.isNotEmpty) _Results(results: results, region: region, onPick: (p) {
-                  _search.clear();
-                  ref.read(placeFilterProvider.notifier).setQuery('');
-                  _focus.unfocus();
-                  ref.read(selectedPlaceIdProvider.notifier).select(p.id);
-                }),
+                if (results.isNotEmpty)
+                  _Results(
+                    results: results,
+                    region: region,
+                    onPick: (p) {
+                      _search.clear();
+                      ref.read(placeFilterProvider.notifier).setQuery('');
+                      _focus.unfocus();
+                      ref.read(selectedPlaceIdProvider.notifier).select(p.id);
+                    },
+                  ),
               ],
             ),
           ),
@@ -379,8 +398,11 @@ class _Results extends StatelessWidget {
                 dense: true,
                 leading: CategoryIcon(region.categoryById[p.cat]),
                 title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text([p.kind, p.where].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                  [p.kind, p.where].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 trailing: p.star >= 2 ? Text('★' * p.star, style: const TextStyle(color: Color(0xffe0a640))) : null,
                 onTap: () => onPick(p),
               );
@@ -417,10 +439,12 @@ void showLocationDenied(BuildContext context, LocationAccess access, WidgetRef r
     LocationAccess.deniedForever => 'Standortzugriff wurde dauerhaft abgelehnt.',
     _ => 'Ohne Standortzugriff kann Roamly deine Position nicht anzeigen.',
   };
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(text),
-    action: access == LocationAccess.denied
-        ? null
-        : SnackBarAction(label: 'Einstellungen', onPressed: () => ref.read(locationServiceProvider).openSettings()),
-  ));
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(text),
+      action: access == LocationAccess.denied
+          ? null
+          : SnackBarAction(label: 'Einstellungen', onPressed: () => ref.read(locationServiceProvider).openSettings()),
+    ),
+  );
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -24,8 +26,9 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 });
 final trackRepositoryProvider = Provider<TrackRepository>((ref) => DriftTrackRepository(ref.watch(databaseProvider)));
 final photoRepositoryProvider = Provider<PhotoRepository>((ref) => DriftPhotoRepository(ref.watch(databaseProvider)));
-final savedPlaceRepositoryProvider =
-    Provider<SavedPlaceRepository>((ref) => DriftSavedPlaceRepository(ref.watch(databaseProvider)));
+final savedPlaceRepositoryProvider = Provider<SavedPlaceRepository>(
+  (ref) => DriftSavedPlaceRepository(ref.watch(databaseProvider)),
+);
 
 /// Local-only for now; swap for a real implementation once a backend exists.
 final syncServiceProvider = Provider<SyncService>((ref) => const NoopSyncService());
@@ -80,11 +83,11 @@ class PlaceFilter {
   bool get isDefault => hiddenCats.isEmpty && tags.isEmpty && !topOnly;
 
   PlaceFilter copyWith({Set<String>? hiddenCats, Set<String>? tags, bool? topOnly, String? query}) => PlaceFilter(
-        hiddenCats: hiddenCats ?? this.hiddenCats,
-        tags: tags ?? this.tags,
-        topOnly: topOnly ?? this.topOnly,
-        query: query ?? this.query,
-      );
+    hiddenCats: hiddenCats ?? this.hiddenCats,
+    tags: tags ?? this.tags,
+    topOnly: topOnly ?? this.topOnly,
+    query: query ?? this.query,
+  );
 }
 
 class PlaceFilterNotifier extends Notifier<PlaceFilter> {
@@ -125,8 +128,7 @@ final filteredPlacesProvider = Provider<List<Place>>((ref) {
     if (f.topOnly && p.star < 2) return false;
     if (f.tags.isNotEmpty && !f.tags.every(p.tags.contains)) return false;
     return true;
-  }).toList()
-    ..sort((a, b) => b.tier.compareTo(a.tier));
+  }).toList()..sort((a, b) => b.tier.compareTo(a.tier));
   return list;
 });
 
@@ -156,34 +158,50 @@ class SelectionNotifier extends Notifier<String?> {
 final selectedPlaceIdProvider = NotifierProvider<SelectionNotifier, String?>(SelectionNotifier.new);
 
 // ---- persisted data -------------------------------------------------------------------------------------------------
-final savedPlacesProvider = StreamProvider<List<SavedPlace>>((ref) => ref.watch(savedPlaceRepositoryProvider).watchAll());
+final savedPlacesProvider = StreamProvider<List<SavedPlace>>(
+  (ref) => ref.watch(savedPlaceRepositoryProvider).watchAll(),
+);
 final savedIdsProvider = Provider<Set<String>>(
-    (ref) => {for (final s in ref.watch(savedPlacesProvider).value ?? const <SavedPlace>[]) s.placeId});
+  (ref) => {for (final s in ref.watch(savedPlacesProvider).value ?? const <SavedPlace>[]) s.placeId},
+);
 final tracksProvider = StreamProvider<List<Track>>((ref) => ref.watch(trackRepositoryProvider).watchAll());
 final photosProvider = StreamProvider<List<Photo>>((ref) => ref.watch(photoRepositoryProvider).watchAll());
-final trackPointsProvider =
-    StreamProvider.family<List<TrackPoint>, String>((ref, id) => ref.watch(trackRepositoryProvider).watchPoints(id));
-final trackPhotosProvider =
-    StreamProvider.family<List<Photo>, String>((ref, id) => ref.watch(photoRepositoryProvider).watchForTrack(id));
+final trackPointsProvider = StreamProvider.family<List<TrackPoint>, String>(
+  (ref, id) => ref.watch(trackRepositoryProvider).watchPoints(id),
+);
+final trackPhotosProvider = StreamProvider.family<List<Photo>, String>(
+  (ref, id) => ref.watch(photoRepositoryProvider).watchForTrack(id),
+);
 
 // ---- location / tracking --------------------------------------------------------------------------------------------
+/// The one owner of the GPS stream.
+///
+/// geolocator keeps a single position stream per app: a second `getPositionStream` call returns the stream that is
+/// already open, whatever settings it asks for. So the blue dot and the hike recording must never listen at the same
+/// time, or the recording silently runs without its foreground service (and stops with the screen off). This class
+/// switches between the two: recording (foreground service) > blue dot (only while the app is visible) > nothing.
 class LocationNotifier extends Notifier<Position?> {
   @override
-  Position? build() => null;
+  Position? build() {
+    ref.onDispose(() => _sub?.cancel());
+    return null;
+  }
 
-  bool _watching = false;
+  StreamSubscription<Position>? _sub;
+  _GpsMode _mode = _GpsMode.off;
+  bool _follow = false;
+  bool _background = false;
+  void Function(Position)? _onRecord;
+  Future<void> _switching = Future.value();
 
   /// Starts following the position (after the user asked for it, so the permission prompt has context).
   Future<LocationAccess> follow() async {
     final svc = ref.read(locationServiceProvider);
     final access = await svc.ensureAccess();
     if (access != LocationAccess.granted) return access;
-    state = await svc.current() ?? state;
-    if (!_watching) {
-      _watching = true;
-      final sub = svc.watch().listen((p) => state = p, onError: (_) {});
-      ref.onDispose(sub.cancel);
-    }
+    if (_mode != _GpsMode.recording) state = await svc.current() ?? state;
+    _follow = true;
+    await _apply();
     return access;
   }
 
@@ -192,8 +210,51 @@ class LocationNotifier extends Notifier<Position?> {
     if (await ref.read(locationServiceProvider).hasAccess()) await follow();
   }
 
-  void set(Position p) => state = p;
+  /// Switches to the recording stream (foreground service on Android); every fix goes to [onPosition].
+  Future<void> startRecording(void Function(Position) onPosition) {
+    _onRecord = onPosition;
+    return _apply();
+  }
+
+  /// Back to the blue dot (or off).
+  Future<void> stopRecording() {
+    _onRecord = null;
+    return _apply();
+  }
+
+  /// The blue dot pauses while the app is in the background; a recording keeps running.
+  void setBackground(bool background) {
+    if (_background == background) return;
+    _background = background;
+    _apply();
+  }
+
+  _GpsMode get _wanted => _onRecord != null
+      ? _GpsMode.recording
+      : _follow && !_background
+      ? _GpsMode.watching
+      : _GpsMode.off;
+
+  Future<void> _apply() => _switching = _switching.then((_) async {
+    final want = _wanted;
+    if (want == _mode) return;
+    _mode = want;
+    final old = _sub;
+    _sub = null;
+    // Cancelling the last listener closes geolocator's cached stream, so the next call opens a fresh one with the
+    // right settings.
+    await old?.cancel();
+    if (want == _GpsMode.off) return;
+    final svc = ref.read(locationServiceProvider);
+    final stream = want == _GpsMode.recording ? svc.track() : svc.watch();
+    _sub = stream.listen((p) {
+      state = p;
+      if (_mode == _GpsMode.recording) _onRecord?.call(p);
+    }, onError: (_) {});
+  });
 }
+
+enum _GpsMode { off, watching, recording }
 
 final locationProvider = NotifierProvider<LocationNotifier, Position?>(LocationNotifier.new);
 

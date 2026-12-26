@@ -118,20 +118,24 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
       if (!r.overlaps(vp) || _plans.containsKey(ref.id) || _loading.contains(ref.id)) continue;
       if (_loading.length >= 2) break;
       _loading.add(ref.id);
-      widget.loadPlan(ref.id).then((plan) {
-        if (!mounted) return;
-        setState(() {
-          _plans[ref.id] = PlanPaths(plan);
-          while (_plans.length > 4) {
-            // drop the one farthest from the view centre
-            final centre = widget.controller.center;
-            final far = _plans.values.reduce((a, b) =>
-                (a.plan.bounds.center - centre).distance > (b.plan.bounds.center - centre).distance ? a : b);
-            _plans.remove(far.plan.id);
-          }
-          _planList = _plans.values.toList();
-        });
-      }).whenComplete(() => _loading.remove(ref.id));
+      widget
+          .loadPlan(ref.id)
+          .then((plan) {
+            if (!mounted) return;
+            setState(() {
+              _plans[ref.id] = PlanPaths(plan);
+              while (_plans.length > 4) {
+                // drop the one farthest from the view centre
+                final centre = widget.controller.center;
+                final far = _plans.values.reduce(
+                  (a, b) => (a.plan.bounds.center - centre).distance > (b.plan.bounds.center - centre).distance ? a : b,
+                );
+                _plans.remove(far.plan.id);
+              }
+              _planList = _plans.values.toList();
+            });
+          })
+          .whenComplete(() => _loading.remove(ref.id));
     }
   }
 
@@ -154,86 +158,104 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
     final style = dark ? MapStyle.darkStyle : MapStyle.light;
     final c = widget.controller;
     final metre = widget.region.projection.unitsPerMetre;
-    return LayoutBuilder(builder: (context, box) {
-      final size = box.biggest;
-      WidgetsBinding.instance.addPostFrameCallback((_) => c.setSize(size));
-      return Listener(
-        onPointerSignal: (e) {
-          if (e is PointerScrollEvent) c.zoomAt(e.localPosition, math.pow(0.998, e.scrollDelta.dy).toDouble());
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: _onTapUp,
-          onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
-          onDoubleTap: () {
-            final at = _doubleTapAt ?? size.center(Offset.zero);
-            final target = c.toWorld(at);
-            final s1 = c.scale * 2;
-            // keep the tapped point under the finger
-            final centre = target - (at - size.center(Offset.zero)) / s1;
-            c.animateTo(center: centre, scale: s1, duration: const Duration(milliseconds: 300));
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = box.biggest;
+        WidgetsBinding.instance.addPostFrameCallback((_) => c.setSize(size));
+        return Listener(
+          onPointerSignal: (e) {
+            if (e is PointerScrollEvent) c.zoomAt(e.localPosition, math.pow(0.998, e.scrollDelta.dy).toDouble());
           },
-          onScaleStart: (d) {
-            c.stopAnimation();
-            _startScale = c.scale;
-            _lastFocal = d.localFocalPoint;
-          },
-          onScaleUpdate: (d) {
-            final delta = d.localFocalPoint - _lastFocal;
-            _lastFocal = d.localFocalPoint;
-            if (d.pointerCount > 1 || d.scale != 1) {
-              final target = _startScale * d.scale;
-              c.zoomAt(d.localFocalPoint, target / c.scale);
-            }
-            c.panBy(delta);
-          },
-          onScaleEnd: (d) {
-            if (d.pointerCount == 0) c.fling(d.velocity.pixelsPerSecond);
-          },
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              RepaintBoundary(
-                child: CustomPaint(painter: BaseLayerPainter(c, paths: _paths, style: style, layers: widget.layers)),
-              ),
-              RepaintBoundary(child: CustomPaint(painter: PlanLayerPainter(c, plans: _planList, style: style, metre: metre))),
-              RepaintBoundary(
-                child: CustomPaint(
-                  painter: TrailLayerPainter(c,
-                      paths: _paths, style: style, showAll: widget.layers.trails, selected: widget.selectedTrailId),
-                ),
-              ),
-              RepaintBoundary(child: CustomPaint(painter: TrackLayerPainter(c, tracks: widget.tracks, style: style))),
-              RepaintBoundary(
-                child: CustomPaint(
-                  painter: MarkerLayerPainter(
-                    camera: c,
-                    places: widget.places,
-                    categories: widget.region.categoryById,
-                    style: style,
-                    cache: _markers,
-                    selected: widget.selectedPlaceId,
-                    saved: widget.saved,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: _onTapUp,
+            onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
+            onDoubleTap: () {
+              final at = _doubleTapAt ?? size.center(Offset.zero);
+              final target = c.toWorld(at);
+              final s1 = c.scale * 2;
+              // keep the tapped point under the finger
+              final centre = target - (at - size.center(Offset.zero)) / s1;
+              c.animateTo(center: centre, scale: s1, duration: const Duration(milliseconds: 300));
+            },
+            onScaleStart: (d) {
+              c.stopAnimation();
+              _startScale = c.scale;
+              _lastFocal = d.localFocalPoint;
+            },
+            onScaleUpdate: (d) {
+              final delta = d.localFocalPoint - _lastFocal;
+              _lastFocal = d.localFocalPoint;
+              if (d.pointerCount > 1 || d.scale != 1) {
+                final target = _startScale * d.scale;
+                c.zoomAt(d.localFocalPoint, target / c.scale);
+              }
+              c.panBy(delta);
+            },
+            onScaleEnd: (d) {
+              if (d.pointerCount == 0) c.fling(d.velocity.pixelsPerSecond);
+            },
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: BaseLayerPainter(c, paths: _paths, style: style, layers: widget.layers),
                   ),
                 ),
-              ),
-              if (widget.photos.isNotEmpty) _PhotoLayer(controller: c, photos: widget.photos, onTap: widget.onPhotosTap),
-              RepaintBoundary(
-                child: CustomPaint(
-                  painter: LocationLayerPainter(
-                    camera: c,
-                    style: style,
-                    world: widget.location,
-                    accuracyWorld: widget.locationAccuracyM * metre,
-                    heading: widget.heading,
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: PlanLayerPainter(c, plans: _planList, style: style, metre: metre),
                   ),
                 ),
-              ),
-            ],
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: TrailLayerPainter(
+                      c,
+                      paths: _paths,
+                      style: style,
+                      showAll: widget.layers.trails,
+                      selected: widget.selectedTrailId,
+                    ),
+                  ),
+                ),
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: TrackLayerPainter(c, tracks: widget.tracks, style: style),
+                  ),
+                ),
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: MarkerLayerPainter(
+                      camera: c,
+                      places: widget.places,
+                      categories: widget.region.categoryById,
+                      style: style,
+                      cache: _markers,
+                      selected: widget.selectedPlaceId,
+                      saved: widget.saved,
+                    ),
+                  ),
+                ),
+                if (widget.photos.isNotEmpty)
+                  _PhotoLayer(controller: c, photos: widget.photos, onTap: widget.onPhotosTap),
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: LocationLayerPainter(
+                      camera: c,
+                      style: style,
+                      world: widget.location,
+                      accuracyWorld: widget.locationAccuracyM * metre,
+                      heading: widget.heading,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
@@ -245,7 +267,7 @@ class _PhotoLayer extends StatelessWidget {
   final List<MapPhoto> photos;
   final ValueChanged<List<MapPhoto>>? onTap;
 
-  static const _cell = 64.0, _size = 46.0;
+  static const _size = 46.0;
 
   @override
   Widget build(BuildContext context) {
@@ -253,24 +275,27 @@ class _PhotoLayer extends StatelessWidget {
       animation: controller,
       builder: (context, _) {
         final size = controller.size;
-        final clusters = <int, List<(MapPhoto, Offset)>>{};
+        // Greedy clustering: a photo joins the first cluster whose pin it would overlap, otherwise it starts its own.
+        // Pins sit at their first photo, so they never overlap each other and don't jump around while panning.
+        final clusters = <(Offset, List<MapPhoto>)>[];
+        const minGap = _size + 10;
         for (final p in photos) {
           final s = controller.toScreen(p.world);
-          if (s.dx < -_size || s.dy < -_size || s.dx > size.width + _size || s.dy > size.height + _size) continue;
-          final key = (s.dx / _cell).floor() * 100000 + (s.dy / _cell).floor();
-          clusters.putIfAbsent(key, () => []).add((p, s));
+          if (s.dx < -_size || s.dy < -_size || s.dx > size.width + _size || s.dy > size.height + _size * 2) continue;
+          final hit = clusters.indexWhere((c) => (c.$1.dx - s.dx).abs() < minGap && (c.$1.dy - s.dy).abs() < minGap);
+          if (hit < 0) {
+            clusters.add((s, [p]));
+          } else {
+            clusters[hit].$2.add(p);
+          }
         }
         return Stack(
           children: [
-            for (final group in clusters.values)
+            for (final (at, group) in clusters)
               Positioned(
-                left: group.map((e) => e.$2.dx).reduce((a, b) => a + b) / group.length - _size / 2,
-                top: group.map((e) => e.$2.dy).reduce((a, b) => a + b) / group.length - _size - 8,
-                child: _PhotoPin(
-                  thumb: group.first.$1.thumbPath,
-                  count: group.length,
-                  onTap: () => onTap?.call(group.map((e) => e.$1).toList()),
-                ),
+                left: at.dx - _size / 2,
+                top: at.dy - _size - 8,
+                child: _PhotoPin(thumb: group.first.thumbPath, count: group.length, onTap: () => onTap?.call(group)),
               ),
           ],
         );
@@ -308,8 +333,13 @@ class _PhotoPin extends StatelessWidget {
               padding: const EdgeInsets.all(2.5),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.file(File(thumb), fit: BoxFit.cover, cacheWidth: 128, gaplessPlayback: true,
-                    errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xffcccccc))),
+                child: Image.file(
+                  File(thumb),
+                  fit: BoxFit.cover,
+                  cacheWidth: 128,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xffcccccc)),
+                ),
               ),
             ),
             if (count > 1)
@@ -319,7 +349,10 @@ class _PhotoPin extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                   decoration: BoxDecoration(color: const Color(0xffc8553d), borderRadius: BorderRadius.circular(9)),
-                  child: Text('$count', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    '$count',
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
           ],

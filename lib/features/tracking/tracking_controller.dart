@@ -37,7 +37,6 @@ class TrackingState {
 
 /// Records hikes: GPS stream → filter → DB (every point immediately) → live stats.
 class TrackingController extends Notifier<TrackingState> {
-  StreamSubscription<Position>? _sub;
   TrackStats _stats = TrackStats();
   int _seq = 0;
   int _segment = 0;
@@ -47,7 +46,6 @@ class TrackingController extends Notifier<TrackingState> {
 
   @override
   TrackingState build() {
-    ref.onDispose(() => _sub?.cancel());
     Future.microtask(_restore);
     return const TrackingState();
   }
@@ -92,16 +90,14 @@ class TrackingController extends Notifier<TrackingState> {
     return access;
   }
 
-  void _listen() {
-    _sub?.cancel();
-    _sub = ref.read(locationServiceProvider).track().listen(_onPosition, onError: (_) {});
-  }
+  void _listen() => ref.read(locationProvider.notifier).startRecording(_onPosition);
+
+  Future<void> _unlisten() => ref.read(locationProvider.notifier).stopRecording();
 
   Future<void> _onPosition(Position pos) async {
     final t = state.track;
     if (t == null || t.status != TrackStatus.recording) return;
     state = TrackingState(track: t, points: state.points, resumedAt: state.resumedAt, lastPosition: pos);
-    ref.read(locationProvider.notifier).set(pos);
     if (pos.accuracy > maxAccuracyM) return;
     final p = TrackPoint(
       lat: pos.latitude,
@@ -126,8 +122,7 @@ class TrackingController extends Notifier<TrackingState> {
   Future<void> pause() async {
     final t = state.track;
     if (t == null || !state.recording) return;
-    await _sub?.cancel();
-    _sub = null;
+    await _unlisten();
     final paused = t.copyWith(status: TrackStatus.paused, movingS: state.moving.inSeconds);
     await ref.read(trackRepositoryProvider).save(paused);
     _segment++;
@@ -142,7 +137,12 @@ class TrackingController extends Notifier<TrackingState> {
     if (state.restored) _segment = state.points.isEmpty ? 0 : state.points.last.segment + 1;
     final rec = t.copyWith(status: TrackStatus.recording);
     await ref.read(trackRepositoryProvider).save(rec);
-    state = TrackingState(track: rec, points: state.points, resumedAt: DateTime.now(), lastPosition: state.lastPosition);
+    state = TrackingState(
+      track: rec,
+      points: state.points,
+      resumedAt: DateTime.now(),
+      lastPosition: state.lastPosition,
+    );
     _listen();
     return access;
   }
@@ -152,8 +152,7 @@ class TrackingController extends Notifier<TrackingState> {
   Future<Track?> stop() async {
     final t = state.track;
     if (t == null) return null;
-    await _sub?.cancel();
-    _sub = null;
+    await _unlisten();
     final repo = ref.read(trackRepositoryProvider);
     final moving = state.moving.inSeconds;
     final empty = state.points.length < 2;
