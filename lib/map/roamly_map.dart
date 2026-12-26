@@ -78,6 +78,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
   final _tiles = <String, PlanPaths>{};
   final _tileLoading = <String>{};
   List<PlanPaths> _tileList = const [];
+  Set<String> _wantedTiles = const {};
 
   /// Plans/tiles whose paths are still being built, a few milliseconds per turn of the event loop.
   final _building = <PlanPaths>[];
@@ -192,6 +193,7 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
           if ((x < x0 || x > x1 || y < y0 || y > y1) && keys.contains('${x}_$y')) '${x}_$y',
     ]..sort(byDist);
     final wanted = [...inView, if (inView.length + ring.length <= _maxTiles) ...ring];
+    _wantedTiles = wanted.toSet();
     for (final key in wanted) {
       if (_tiles.containsKey(key) || _tileLoading.contains(key)) continue;
       if (_tileLoading.length >= 3) break;
@@ -203,7 +205,10 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
               _queueBuild(_tiles[key] = PlanPaths.detail(tile));
               if (_tiles.length > _maxTiles) {
                 final now = proj.unproject(widget.controller.center);
-                final far = _tiles.keys.toList()..sort((a, b) => _tileDist(b, now).compareTo(_tileDist(a, now)));
+                // never drop a tile the current view wants (that reloads it at once, evicts the next, … forever);
+                // among the rest the farthest goes first
+                final far = _tiles.keys.where((k) => !_wantedTiles.contains(k)).toList()
+                  ..sort((a, b) => _tileDist(b, now).compareTo(_tileDist(a, now)));
                 for (final k in far.take(_tiles.length - _maxTiles)) {
                   _tiles.remove(k);
                 }
@@ -213,7 +218,8 @@ class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
           })
           .whenComplete(() {
             _tileLoading.remove(key);
-            if (mounted) _watchTiles();
+            // cached tiles complete as microtasks: go through the event loop so frames and input always get a turn
+            if (mounted) Timer.run(() => mounted ? _watchTiles() : null);
           });
     }
   }
