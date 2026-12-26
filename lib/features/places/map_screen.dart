@@ -163,11 +163,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       final region = ref.read(regionProvider).value;
       final tour = _tourOf(n);
       final b = tour == null || region == null ? null : tourBounds(tour, region);
-      // room for the search bar above and the tour card below
+      // room for the search bar above, the map buttons right and the (small) tour card below
       if (b != null) {
-        ref
-            .read(mapControllerProvider)
-            .fit(b, padding: EdgeInsets.fromLTRB(40, 110, 40, MediaQuery.sizeOf(context).height * 0.42), maxScale: 40);
+        ref.read(mapControllerProvider).fit(b, padding: const EdgeInsets.fromLTRB(40, 100, 64, 190), maxScale: 40);
       }
     });
     return regionAsync.when(

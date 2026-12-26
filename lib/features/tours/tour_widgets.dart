@@ -113,18 +113,29 @@ class TourSaveButton extends ConsumerWidget {
 }
 
 /// Card at the bottom of the map while a tour is shown: what it is, the points and actions.
-class TourCard extends ConsumerWidget {
+class TourCard extends ConsumerStatefulWidget {
   const TourCard({super.key, required this.tour});
 
   final Tour tour;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TourCard> createState() => _TourCardState();
+}
+
+/// Small by default (title, figures, actions) so the map stays visible; "Details" opens description, way and points.
+class _TourCardState extends ConsumerState<TourCard> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final t = tour;
+    final t = widget.tour;
     final tracking = ref.watch(trackingProvider.select((s) => s.active));
     final start = t.start;
+    final saved = ref.watch(savedIdsProvider).contains(t.savedId);
+    final region = ref.watch(regionProvider).value;
+    void toggle() => setState(() => _open = !_open);
     return SafeArea(
       top: false,
       child: Padding(
@@ -134,126 +145,157 @@ class TourCard extends ConsumerWidget {
           shadowColor: Colors.black38,
           color: cs.surface,
           borderRadius: BorderRadius.circular(22),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TourNumber(t.number, size: 36),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(t.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                            if (t.subtitle.isNotEmpty) Text(t.subtitle, style: theme.textTheme.bodySmall),
-                            const SizedBox(height: 4),
-                            TourFacts(t),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Schließen',
-                        icon: const Icon(Icons.close),
-                        onPressed: () => ref.read(selectedTourProvider.notifier).select(null),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        if (start != null)
-                          FilledButton.icon(
-                            onPressed: () => RouteLauncher.open(LatLng(start.lat!, start.lon!)),
-                            icon: const Icon(Icons.directions_car_outlined),
-                            label: const Text('Zum Start'),
-                          ),
-                        TourSaveButton(t),
-                        if (!tracking)
-                          OutlinedButton.icon(
-                            onPressed: () => startHike(context, ref, name: 'Tour ${t.number}: ${t.title}'),
-                            icon: const Icon(Icons.hiking),
-                            label: const Text('Los wandern'),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (t.summary.isNotEmpty) Text(t.summary, style: theme.textTheme.bodyMedium),
-                        if (t.route.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Text('Wegverlauf', style: theme.textTheme.titleSmall),
-                          const SizedBox(height: 2),
-                          Text(t.route, style: theme.textTheme.bodyMedium),
-                        ],
-                        const SizedBox(height: 10),
-                        for (final p in t.points)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 3),
-                            child: Row(
+          clipBehavior: Clip.antiAlias,
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * (_open ? 0.45 : 0.3)),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(14, 8, 6, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                      onTap: toggle,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Row(
+                        children: [
+                          TourNumber(t.number, size: 30),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                CircleAvatar(
-                                  radius: 11,
-                                  backgroundColor: p.photo ? tourPhotoBlue : tourRed,
-                                  child: Text(
-                                    p.label,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
+                                Text(
+                                  t.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(child: Text(p.name)),
-                                if (p.photo) Icon(Icons.photo_camera_outlined, size: 16, color: cs.onSurfaceVariant),
-                                if (!p.located)
-                                  Tooltip(
-                                    message: 'Nicht auf der Karte gefunden',
-                                    child: Icon(Icons.location_off_outlined, size: 16, color: cs.onSurfaceVariant),
-                                  ),
+                                TourFacts(t),
                               ],
                             ),
                           ),
-                        if (t.parkingAddress.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Icon(Icons.local_parking, size: 18, color: cs.onSurfaceVariant),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  [t.parkingName, t.parkingAddress].where((s) => s.isNotEmpty).join(', '),
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                              ),
-                            ],
+                          IconButton(
+                            tooltip: 'Schließen',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.close),
+                            onPressed: () => ref.read(selectedTourProvider.notifier).select(null),
                           ),
                         ],
-                        const SizedBox(height: 8),
-                        Text(switch (t.pathSource) {
-                          'komoot' => 'Die rote Linie ist der veröffentlichte Wegverlauf der Tour.',
-                          'osm' => 'Die rote Linie folgt den OpenStreetMap-Wegen durch die Tourpunkte.',
-                          _ => 'Die gestrichelte Linie verbindet die Punkte nur der Reihe nach – sie zeigt nicht den genauen Weg.',
-                        }, style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        if (start != null)
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
+                            onPressed: () => RouteLauncher.open(LatLng(start.lat!, start.lon!)),
+                            icon: const Icon(Icons.directions_car_outlined, size: 18),
+                            label: const Text('Zum Start'),
+                          ),
+                        if (!tracking) ...[
+                          const SizedBox(width: 6),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                            onPressed: () => startHike(context, ref, name: 'Tour ${t.number}: ${t.title}'),
+                            icon: const Icon(Icons.hiking, size: 18),
+                            label: const Text('Los'),
+                          ),
+                        ],
+                        const Spacer(),
+                        IconButton(
+                          tooltip: saved ? 'Von der Merkliste nehmen' : 'Merken',
+                          onPressed: region == null
+                              ? null
+                              : () => ref.read(savedPlaceRepositoryProvider).toggle(region.info.id, t.savedId),
+                          icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
+                        ),
+                        TextButton.icon(
+                          onPressed: toggle,
+                          icon: Icon(_open ? Icons.expand_more : Icons.expand_less),
+                          label: Text(_open ? 'Weniger' : 'Details'),
+                        ),
                       ],
                     ),
-                  ),
-                ],
+                    if (_open) ...[
+                      const SizedBox(height: 8),
+                      if (t.subtitle.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8, bottom: 6),
+                          child: Text(t.subtitle, style: theme.textTheme.titleSmall),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (t.summary.isNotEmpty) Text(t.summary, style: theme.textTheme.bodyMedium),
+                            if (t.route.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              Text('Wegverlauf', style: theme.textTheme.titleSmall),
+                              const SizedBox(height: 2),
+                              Text(t.route, style: theme.textTheme.bodyMedium),
+                            ],
+                            const SizedBox(height: 10),
+                            for (final p in t.points)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 11,
+                                      backgroundColor: p.photo ? tourPhotoBlue : tourRed,
+                                      child: Text(
+                                        p.label,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(child: Text(p.name)),
+                                    if (p.photo)
+                                      Icon(Icons.photo_camera_outlined, size: 16, color: cs.onSurfaceVariant),
+                                    if (!p.located)
+                                      Tooltip(
+                                        message: 'Nicht auf der Karte gefunden',
+                                        child: Icon(Icons.location_off_outlined, size: 16, color: cs.onSurfaceVariant),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            if (t.parkingAddress.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Icon(Icons.local_parking, size: 18, color: cs.onSurfaceVariant),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      [t.parkingName, t.parkingAddress].where((s) => s.isNotEmpty).join(', '),
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                            const SizedBox(height: 8),
+                            Text(switch (t.pathSource) {
+                              'komoot' => 'Die rote Linie ist der veröffentlichte Wegverlauf der Tour.',
+                              'osm' => 'Die rote Linie folgt den OpenStreetMap-Wegen durch die Tourpunkte.',
+                              _ => 'Die gestrichelte Linie verbindet die Punkte nur der Reihe nach – sie zeigt nicht den genauen Weg.',
+                            }, style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
