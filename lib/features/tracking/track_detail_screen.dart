@@ -9,7 +9,6 @@ import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
-import '../../core/geo/geo_math.dart';
 import '../../data/models/contact.dart';
 import '../../data/models/photo.dart';
 import '../../data/regions/region_models.dart';
@@ -21,7 +20,6 @@ import '../../services/app_paths.dart';
 import '../photos/photo_viewer.dart';
 import '../places/map_screen.dart' show segmentsOf, mapPhotosOf;
 import 'gpx.dart';
-import '../../services/step_service.dart';
 import 'hike_person.dart';
 import 'route_image.dart';
 import 'tracks_screen.dart' show formatDate;
@@ -52,7 +50,7 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
     required List<TrackLine> lines,
     required List<MapPhoto> photos,
     required RegionData region,
-    required String Function(String?) nameOf,
+    required List<Widget> Function() sections,
     required String? placeName,
   }) async {
     Rect? bounds;
@@ -84,24 +82,7 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
           ),
           title: t.name,
           subtitle: [formatDate(t.startedAt), ?placeName].join(' · '),
-          legend: others.isEmpty
-              ? const []
-              : [
-                  for (final x in [t, ...others])
-                    (
-                      color: x.isMine ? const Color(0xff7656b8) : const Color(0xff1f8a86),
-                      text: '${x.isMine ? 'Ich' : nameOf(x.ownerId)} · ${GeoMath.formatDistance(x.distanceM)}',
-                    ),
-                ],
-          stats: [
-            (value: GeoMath.formatDistance(t.distanceM), label: 'Strecke'),
-            (value: GeoMath.formatDuration(Duration(seconds: t.movingS)), label: 'Zeit'),
-            (
-              value: '${t.steps == null ? '≈ ' : ''}${formatSteps(t.steps ?? estimateSteps(t.distanceM))}',
-              label: 'Schritte',
-            ),
-            (value: '${t.ascentM.round()} m', label: 'Aufstieg'),
-          ],
+          buildSections: (_) => sections(),
           fileName: safe.isEmpty ? 'wanderung' : safe,
           onShare: (png) => SharePlus.instance.share(
             ShareParams(
@@ -216,6 +197,21 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
       _map.fit(r.inflate(2), padding: const EdgeInsets.fromLTRB(36, 76, 36, 28), maxScale: 60, animate: false);
     }
     final place = track.placeId == null ? null : region.placeById[track.placeId];
+    List<Widget> personSections(String me) => [
+      for (final (i, t) in [track, ...others].indexed) ...[
+        if (i > 0) const Divider(indent: 16, endIndent: 16, height: 8),
+        HikePersonSection(
+          track: t,
+          points: t.id == track.id ? pts : (ref.watch(trackPointsProvider(t.id)).value ?? const []),
+          name: t.isMine ? me : nameOf(t.ownerId),
+          color: t.isMine ? const Color(0xff7656b8) : const Color(0xff1f8a86),
+          photos: [
+            for (final p in photos)
+              if (p.ownerId == t.ownerId) p,
+          ],
+        ),
+      ],
+    ];
     final favCount = photos.where((p) => p.favorite).length;
     final shown = _onlyFavorites && favCount > 0 ? photos.where((p) => p.favorite).toList() : photos;
 
@@ -236,7 +232,7 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
                 ],
                 photos: mapPhotosOf(photos, region),
                 region: region,
-                nameOf: nameOf,
+                sections: () => personSections('Ich'),
                 placeName: place?.name,
               ),
               'favorites' => sharePhotos(photos.where((p) => p.favorite).toList(), text: track.name),
@@ -323,15 +319,7 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
               ),
             ),
             // each person on their own: key figures with steps and the height profile from their GPS points
-            for (final (i, t) in [track, ...others].indexed) ...[
-              if (i > 0) const Divider(indent: 16, endIndent: 16, height: 8),
-              HikePersonSection(
-                track: t,
-                points: t.id == track.id ? pts : (ref.watch(trackPointsProvider(t.id)).value ?? const []),
-                name: t.isMine ? 'Du' : nameOf(t.ownerId),
-                color: t.isMine ? const Color(0xff7656b8) : const Color(0xff1f8a86),
-              ),
-            ],
+            ...personSections('Du'),
             const SizedBox(height: 8),
             const Divider(),
             Padding(

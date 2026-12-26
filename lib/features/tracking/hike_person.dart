@@ -3,15 +3,29 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/geo/geo_math.dart';
+import '../../data/models/photo.dart';
 import '../../data/models/track.dart';
 import '../../services/step_service.dart';
 
 /// Elevation over distance from the GPS points of one track (smoothed), ready to draw.
 class ElevationSeries {
-  ElevationSeries._(this.distM, this.eleM);
+  ElevationSeries._(this.distM, this.eleM, this.times);
 
   /// Cumulative distance in metres and the elevation at that point.
   final List<double> distM, eleM;
+  final List<DateTime> times;
+
+  /// Where along the track the walker was at [t] (nearest sample), or null if [t] is outside the recording.
+  double? distanceAt(DateTime t) {
+    if (isEmpty) return null;
+    const slack = Duration(minutes: 2);
+    if (t.isBefore(times.first.subtract(slack)) || t.isAfter(times.last.add(slack))) return null;
+    var best = 0;
+    for (var i = 1; i < times.length; i++) {
+      if (times[i].difference(t).abs() < times[best].difference(t).abs()) best = i;
+    }
+    return distM[best];
+  }
 
   bool get isEmpty => distM.length < 2;
   double get totalM => distM.isEmpty ? 0 : distM.last;
@@ -20,6 +34,7 @@ class ElevationSeries {
 
   factory ElevationSeries.of(List<TrackPoint> pts) {
     final d = <double>[], e = <double>[];
+    final ts = <DateTime>[];
     var acc = 0.0;
     TrackPoint? prev;
     for (final p in pts) {
@@ -29,6 +44,7 @@ class ElevationSeries {
       if (ele == null) continue;
       d.add(acc);
       e.add(ele);
+      ts.add(p.time);
     }
     // GPS altitude is noisy: moving average over ~7 points
     const w = 3;
@@ -43,16 +59,25 @@ class ElevationSeries {
           return s / (b - a + 1);
         }(),
     ];
-    return ElevationSeries._(d, smooth);
+    return ElevationSeries._(d, smooth, ts);
   }
 }
 
 /// Height profile of one person's track: filled area in their colour, min/max height and the distance.
 class ElevationProfile extends StatelessWidget {
-  const ElevationProfile({super.key, required this.series, required this.color, this.height = 120});
+  const ElevationProfile({
+    super.key,
+    required this.series,
+    required this.color,
+    this.photoAt = const [],
+    this.height = 120,
+  });
 
   final ElevationSeries series;
   final Color color;
+
+  /// Distances (m) where photos were taken: drawn as small dashed lines.
+  final List<double> photoAt;
   final double height;
 
   @override
@@ -71,6 +96,7 @@ class ElevationProfile extends StatelessWidget {
         painter: _ProfilePainter(
           series,
           color,
+          photoAt,
           theme.colorScheme.outlineVariant,
           theme.textTheme.labelSmall!.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
@@ -80,9 +106,10 @@ class ElevationProfile extends StatelessWidget {
 }
 
 class _ProfilePainter extends CustomPainter {
-  _ProfilePainter(this.s, this.color, this.grid, this.label);
+  _ProfilePainter(this.s, this.color, this.photoAt, this.grid, this.label);
 
   final ElevationSeries s;
+  final List<double> photoAt;
   final Color color, grid;
   final TextStyle label;
 
@@ -143,13 +170,38 @@ class _ProfilePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
+    // photos: thin dashed line from the profile down to the axis, with a small dot on the profile
+    final dash = Paint()
+      ..color = label.color!.withValues(alpha: 0.7)
+      ..strokeWidth = 1.2;
+    for (final d in photoAt) {
+      final x = chart.left + d / total * chart.width;
+      var i = 0;
+      while (i < s.distM.length - 1 && s.distM[i + 1] < d) {
+        i++;
+      }
+      final y = at(i).dy;
+      for (var yy = y + 3; yy < chart.bottom; yy += 6) {
+        canvas.drawLine(Offset(x, yy), Offset(x, math.min(yy + 3, chart.bottom)), dash);
+      }
+      canvas.drawCircle(Offset(x, y), 2.6, Paint()..color = color);
+      canvas.drawCircle(
+        Offset(x, y),
+        2.6,
+        Paint()
+          ..color = label.color!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+    }
+
     final zero = _text('0'), end = _text(GeoMath.formatDistance(s.totalM));
     zero.paint(canvas, Offset(chart.left, chart.bottom + 3));
     end.paint(canvas, Offset(chart.right - end.width, chart.bottom + 3));
   }
 
   @override
-  bool shouldRepaint(_ProfilePainter old) => old.s != s || old.color != color;
+  bool shouldRepaint(_ProfilePainter old) => old.s != s || old.color != color || old.photoAt != photoAt;
 }
 
 /// One person's part of a hike: name in their colour, key figures (with steps) and the height profile.
@@ -160,10 +212,14 @@ class HikePersonSection extends StatelessWidget {
     required this.points,
     required this.name,
     required this.color,
+    this.photos = const [],
   });
 
   final Track track;
   final List<TrackPoint> points;
+
+  /// This person's photos of the hike (marked in the height profile).
+  final List<Photo> photos;
   final String name;
   final Color color;
 
@@ -214,7 +270,14 @@ class HikePersonSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          ElevationProfile(series: ElevationSeries.of(points), color: color),
+          () {
+            final series = ElevationSeries.of(points);
+            return ElevationProfile(
+              series: series,
+              color: color,
+              photoAt: [for (final p in photos) ?series.distanceAt(p.takenAt)],
+            );
+          }(),
         ],
       ),
     );
