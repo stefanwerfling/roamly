@@ -41,6 +41,9 @@ abstract interface class PhotoRepository {
 
   /// Stores a partner's photo as received (keeps its updatedAt, marks it synced).
   Future<void> saveRemote(Photo photo);
+
+  /// Personal favourite mark; does not count as a change for syncing.
+  Future<void> setFavorite(String id, bool favorite);
 }
 
 abstract interface class SavedPlaceRepository {

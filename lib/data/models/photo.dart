@@ -18,6 +18,7 @@ class Photo implements Syncable {
     this.caption,
     this.remoteUrl,
     this.ownerId,
+    this.favorite = false,
     this.deletedAt,
     this.syncStatus = SyncStatus.local,
     this.remoteRevision,
@@ -37,6 +38,9 @@ class Photo implements Syncable {
 
   /// Who took it: null = this device's user, otherwise a partner's userId.
   final String? ownerId;
+
+  /// Marked as a favourite on this phone (personal, not sent to the partner).
+  final bool favorite;
   @override
   final DateTime createdAt;
   @override
@@ -64,6 +68,7 @@ class Photo implements Syncable {
     SyncStatus? syncStatus,
     String? remoteUrl,
     String? remoteRevision,
+    bool? favorite,
   }) => Photo(
     id: id,
     path: path,
@@ -76,6 +81,7 @@ class Photo implements Syncable {
     caption: caption ?? this.caption,
     remoteUrl: remoteUrl ?? this.remoteUrl,
     ownerId: ownerId,
+    favorite: favorite ?? this.favorite,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt ?? this.deletedAt,
@@ -96,6 +102,7 @@ class Photo implements Syncable {
     'caption': caption,
     'remoteUrl': remoteUrl,
     'ownerId': ownerId,
+    'favorite': favorite,
   };
 
   factory Photo.fromJson(Map<String, dynamic> j) => Photo(
@@ -110,6 +117,7 @@ class Photo implements Syncable {
     caption: j['caption'] as String?,
     remoteUrl: j['remoteUrl'] as String?,
     ownerId: j['ownerId'] as String?,
+    favorite: j['favorite'] as bool? ?? false,
     createdAt: parseTime(j['createdAt']),
     updatedAt: parseTime(j['updatedAt']),
     deletedAt: parseTimeOrNull(j['deletedAt']),

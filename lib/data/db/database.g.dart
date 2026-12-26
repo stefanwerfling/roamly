@@ -1812,6 +1812,21 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _favoriteMeta = const VerificationMeta(
+    'favorite',
+  );
+  @override
+  late final GeneratedColumn<bool> favorite = GeneratedColumn<bool>(
+    'favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1830,6 +1845,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     caption,
     remoteUrl,
     ownerId,
+    favorite,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1951,6 +1967,12 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
         ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
       );
     }
+    if (data.containsKey('favorite')) {
+      context.handle(
+        _favoriteMeta,
+        favorite.isAcceptableOrUnknown(data['favorite']!, _favoriteMeta),
+      );
+    }
     return context;
   }
 
@@ -2024,6 +2046,10 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
         DriftSqlType.string,
         data['${effectivePrefix}owner_id'],
       ),
+      favorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favorite'],
+      )!,
     );
   }
 
@@ -2054,6 +2080,9 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
 
   /// null = mine, otherwise the partner's userId (schema v2)
   final String? ownerId;
+
+  /// personal favourite on this phone (schema v3)
+  final bool favorite;
   const PhotoRow({
     required this.id,
     required this.createdAt,
@@ -2071,6 +2100,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
     this.caption,
     this.remoteUrl,
     this.ownerId,
+    required this.favorite,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2109,6 +2139,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
     if (!nullToAbsent || ownerId != null) {
       map['owner_id'] = Variable<String>(ownerId);
     }
+    map['favorite'] = Variable<bool>(favorite);
     return map;
   }
 
@@ -2144,6 +2175,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       ownerId: ownerId == null && nullToAbsent
           ? const Value.absent()
           : Value(ownerId),
+      favorite: Value(favorite),
     );
   }
 
@@ -2169,6 +2201,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       caption: serializer.fromJson<String?>(json['caption']),
       remoteUrl: serializer.fromJson<String?>(json['remoteUrl']),
       ownerId: serializer.fromJson<String?>(json['ownerId']),
+      favorite: serializer.fromJson<bool>(json['favorite']),
     );
   }
   @override
@@ -2191,6 +2224,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       'caption': serializer.toJson<String?>(caption),
       'remoteUrl': serializer.toJson<String?>(remoteUrl),
       'ownerId': serializer.toJson<String?>(ownerId),
+      'favorite': serializer.toJson<bool>(favorite),
     };
   }
 
@@ -2211,6 +2245,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
     Value<String?> caption = const Value.absent(),
     Value<String?> remoteUrl = const Value.absent(),
     Value<String?> ownerId = const Value.absent(),
+    bool? favorite,
   }) => PhotoRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -2230,6 +2265,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
     caption: caption.present ? caption.value : this.caption,
     remoteUrl: remoteUrl.present ? remoteUrl.value : this.remoteUrl,
     ownerId: ownerId.present ? ownerId.value : this.ownerId,
+    favorite: favorite ?? this.favorite,
   );
   PhotoRow copyWithCompanion(PhotosCompanion data) {
     return PhotoRow(
@@ -2253,6 +2289,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       caption: data.caption.present ? data.caption.value : this.caption,
       remoteUrl: data.remoteUrl.present ? data.remoteUrl.value : this.remoteUrl,
       ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      favorite: data.favorite.present ? data.favorite.value : this.favorite,
     );
   }
 
@@ -2274,7 +2311,8 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
           ..write('placeId: $placeId, ')
           ..write('caption: $caption, ')
           ..write('remoteUrl: $remoteUrl, ')
-          ..write('ownerId: $ownerId')
+          ..write('ownerId: $ownerId, ')
+          ..write('favorite: $favorite')
           ..write(')'))
         .toString();
   }
@@ -2297,6 +2335,7 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
     caption,
     remoteUrl,
     ownerId,
+    favorite,
   );
   @override
   bool operator ==(Object other) =>
@@ -2317,7 +2356,8 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
           other.placeId == this.placeId &&
           other.caption == this.caption &&
           other.remoteUrl == this.remoteUrl &&
-          other.ownerId == this.ownerId);
+          other.ownerId == this.ownerId &&
+          other.favorite == this.favorite);
 }
 
 class PhotosCompanion extends UpdateCompanion<PhotoRow> {
@@ -2337,6 +2377,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
   final Value<String?> caption;
   final Value<String?> remoteUrl;
   final Value<String?> ownerId;
+  final Value<bool> favorite;
   final Value<int> rowid;
   const PhotosCompanion({
     this.id = const Value.absent(),
@@ -2355,6 +2396,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     this.caption = const Value.absent(),
     this.remoteUrl = const Value.absent(),
     this.ownerId = const Value.absent(),
+    this.favorite = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PhotosCompanion.insert({
@@ -2374,6 +2416,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     this.caption = const Value.absent(),
     this.remoteUrl = const Value.absent(),
     this.ownerId = const Value.absent(),
+    this.favorite = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -2398,6 +2441,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     Expression<String>? caption,
     Expression<String>? remoteUrl,
     Expression<String>? ownerId,
+    Expression<bool>? favorite,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2417,6 +2461,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
       if (caption != null) 'caption': caption,
       if (remoteUrl != null) 'remote_url': remoteUrl,
       if (ownerId != null) 'owner_id': ownerId,
+      if (favorite != null) 'favorite': favorite,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2438,6 +2483,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     Value<String?>? caption,
     Value<String?>? remoteUrl,
     Value<String?>? ownerId,
+    Value<bool>? favorite,
     Value<int>? rowid,
   }) {
     return PhotosCompanion(
@@ -2457,6 +2503,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
       caption: caption ?? this.caption,
       remoteUrl: remoteUrl ?? this.remoteUrl,
       ownerId: ownerId ?? this.ownerId,
+      favorite: favorite ?? this.favorite,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2512,6 +2559,9 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     if (ownerId.present) {
       map['owner_id'] = Variable<String>(ownerId.value);
     }
+    if (favorite.present) {
+      map['favorite'] = Variable<bool>(favorite.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2537,6 +2587,7 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
           ..write('caption: $caption, ')
           ..write('remoteUrl: $remoteUrl, ')
           ..write('ownerId: $ownerId, ')
+          ..write('favorite: $favorite, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5267,6 +5318,7 @@ typedef $$PhotosTableCreateCompanionBuilder = PhotosCompanion Function({
   Value<String?> caption,
   Value<String?> remoteUrl,
   Value<String?> ownerId,
+  Value<bool> favorite,
   Value<int> rowid,
 });
 typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
@@ -5286,6 +5338,7 @@ typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
   Value<String?> caption,
   Value<String?> remoteUrl,
   Value<String?> ownerId,
+  Value<bool> favorite,
   Value<int> rowid,
 });
 
@@ -5375,6 +5428,11 @@ class $$PhotosTableFilterComposer
 
   ColumnFilters<String> get ownerId => $composableBuilder(
     column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favorite => $composableBuilder(
+    column: $table.favorite,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5467,6 +5525,11 @@ class $$PhotosTableOrderingComposer
     column: $table.ownerId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get favorite => $composableBuilder(
+    column: $table.favorite,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PhotosTableAnnotationComposer
@@ -5529,6 +5592,9 @@ class $$PhotosTableAnnotationComposer
 
   GeneratedColumn<String> get ownerId =>
       $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<bool> get favorite =>
+      $composableBuilder(column: $table.favorite, builder: (column) => column);
 }
 
 class $$PhotosTableTableManager
@@ -5575,6 +5641,7 @@ class $$PhotosTableTableManager
                 Value<String?> caption = const Value.absent(),
                 Value<String?> remoteUrl = const Value.absent(),
                 Value<String?> ownerId = const Value.absent(),
+                Value<bool> favorite = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PhotosCompanion(
                 id: id,
@@ -5593,6 +5660,7 @@ class $$PhotosTableTableManager
                 caption: caption,
                 remoteUrl: remoteUrl,
                 ownerId: ownerId,
+                favorite: favorite,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5613,6 +5681,7 @@ class $$PhotosTableTableManager
                 Value<String?> caption = const Value.absent(),
                 Value<String?> remoteUrl = const Value.absent(),
                 Value<String?> ownerId = const Value.absent(),
+                Value<bool> favorite = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PhotosCompanion.insert(
                 id: id,
@@ -5631,6 +5700,7 @@ class $$PhotosTableTableManager
                 caption: caption,
                 remoteUrl: remoteUrl,
                 ownerId: ownerId,
+                favorite: favorite,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

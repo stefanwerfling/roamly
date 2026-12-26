@@ -202,12 +202,18 @@ class DriftPhotoRepository implements PhotoRepository {
     caption: r.caption,
     remoteUrl: r.remoteUrl,
     ownerId: r.ownerId,
+    favorite: r.favorite,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     deletedAt: r.deletedAt,
     syncStatus: parseSyncStatus(r.syncStatus),
     remoteRevision: r.remoteRevision,
   );
+
+  @override
+  Future<void> setFavorite(String id, bool favorite) => (_db.update(
+    _db.photos,
+  )..where((p) => p.id.equals(id))).write(PhotosCompanion(favorite: Value(favorite)));
 
   @override
   Stream<List<Photo>> watchAll() =>
@@ -259,6 +265,7 @@ class DriftPhotoRepository implements PhotoRepository {
           caption: Value(p.caption),
           remoteUrl: Value(p.remoteUrl),
           ownerId: Value(p.ownerId),
+          favorite: Value(p.favorite),
           createdAt: p.createdAt,
           updatedAt: updatedAt,
           deletedAt: Value(p.deletedAt),

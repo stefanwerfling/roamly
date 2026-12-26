@@ -22,10 +22,12 @@ Future<void> startHike(BuildContext context, WidgetRef ref, {Place? place}) asyn
     return;
   }
   ref.read(selectedPlaceIdProvider.notifier).select(null);
-  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-    content: Text('Aufzeichnung läuft — auch bei ausgeschaltetem Bildschirm.'),
-    duration: Duration(seconds: 3),
-  ));
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Aufzeichnung läuft — auch bei ausgeschaltetem Bildschirm.'),
+      duration: Duration(seconds: 3),
+    ),
+  );
 }
 
 /// Takes a photo with the camera and attaches it to the current recording / position.
@@ -44,7 +46,8 @@ Future<void> takePhoto(BuildContext context, WidgetRef ref, {String? placeId}) a
     trackPoints: tracking.points,
   );
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Foto gespeichert'), duration: Duration(seconds: 2)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Foto gespeichert'), duration: Duration(seconds: 2)));
   }
 }
 
@@ -86,8 +89,8 @@ class _TrackingPanelState extends ConsumerState<TrackingPanel> {
     final t = await ref.read(trackingProvider.notifier).stop();
     if (!mounted) return;
     if (t == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Keine Strecke aufgezeichnet — die Wanderung wurde verworfen.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Keine Strecke aufgezeichnet — die Wanderung wurde verworfen.')));
       return;
     }
     context.push('/track/${t.id}');
@@ -103,13 +106,19 @@ class _TrackingPanelState extends ConsumerState<TrackingPanel> {
     final moving = s.moving;
     final speed = moving.inSeconds > 30 ? t.distanceM / moving.inSeconds * 3.6 : null;
     Widget stat(String value, String label) => Expanded(
-          child: Column(children: [
-            Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, fontFeatures: const [
-              FontFeature.tabularFigures(),
-            ])),
-            Text(label, style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
-          ]),
-        );
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          Text(label, style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+        ],
+      ),
+    );
     return SafeArea(
       top: false,
       child: Padding(
@@ -123,62 +132,84 @@ class _TrackingPanelState extends ConsumerState<TrackingPanel> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(children: [
-                  Icon(s.recording ? Icons.fiber_manual_record : Icons.pause_circle_outline,
-                      color: s.recording ? const Color(0xffc8553d) : cs.onSurfaceVariant, size: 16),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      s.recording ? t.name : (s.restored ? 'Pausiert — Aufzeichnung wiederhergestellt' : 'Pausiert'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge,
+                Row(
+                  children: [
+                    Icon(
+                      s.recording ? Icons.fiber_manual_record : Icons.pause_circle_outline,
+                      color: s.recording ? const Color(0xffc8553d) : cs.onSurfaceVariant,
+                      size: 16,
                     ),
-                  ),
-                  if (s.lastPosition != null)
-                    Text('GPS ±${s.lastPosition!.accuracy.round()} m',
-                        style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
-                ]),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        s.recording ? t.name : (s.restored ? 'Pausiert — Aufzeichnung wiederhergestellt' : 'Pausiert'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge,
+                      ),
+                    ),
+                    if (s.lastPosition != null)
+                      Text(
+                        'GPS ±${s.lastPosition!.accuracy.round()} m',
+                        style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 10),
-                Row(children: [
-                  stat(GeoMath.formatDistance(t.distanceM), 'Strecke'),
-                  stat(GeoMath.formatDuration(moving), 'Zeit'),
-                  stat('${t.ascentM.round()} m', 'Aufstieg'),
-                  stat(speed == null ? '–' : speed.toStringAsFixed(1).replaceAll('.', ','), 'km/h'),
-                ]),
+                Row(
+                  children: [
+                    stat(GeoMath.formatDistance(t.distanceM), 'Strecke'),
+                    stat(GeoMath.formatDuration(moving), 'Zeit'),
+                    stat('${t.ascentM.round()} m', 'Aufstieg'),
+                    stat(speed == null ? '–' : speed.toStringAsFixed(1).replaceAll('.', ','), 'km/h'),
+                  ],
+                ),
                 const SizedBox(height: 12),
-                Row(children: [
-                  IconButton.filledTonal(
-                    tooltip: 'Foto aufnehmen',
+                // the camera is what you need most on the way: big, full width, right under the thumb
+                SizedBox(
+                  width: double.infinity,
+                  height: 64,
+                  child: FilledButton.icon(
                     onPressed: () => takePhoto(context, ref),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: s.recording
-                        ? OutlinedButton.icon(
-                            onPressed: ref.read(trackingProvider.notifier).pause,
-                            icon: const Icon(Icons.pause),
-                            label: const Text('Pause'),
-                          )
-                        : FilledButton.tonalIcon(
-                            onPressed: () async {
-                              final a = await ref.read(trackingProvider.notifier).resume();
-                              if (a != LocationAccess.granted && context.mounted) showLocationDenied(context, a, ref);
-                            },
-                            icon: const Icon(Icons.play_arrow),
-                            label: const Text('Weiter'),
-                          ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _stop,
-                      icon: const Icon(Icons.stop),
-                      label: const Text('Beenden'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xff3f8f4f),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      textStyle: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
+                    icon: const Icon(Icons.photo_camera, size: 30),
+                    label: const Text('Foto aufnehmen'),
                   ),
-                ]),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: s.recording
+                          ? OutlinedButton.icon(
+                              onPressed: ref.read(trackingProvider.notifier).pause,
+                              icon: const Icon(Icons.pause),
+                              label: const Text('Pause'),
+                            )
+                          : FilledButton.tonalIcon(
+                              onPressed: () async {
+                                final a = await ref.read(trackingProvider.notifier).resume();
+                                if (a != LocationAccess.granted && context.mounted) showLocationDenied(context, a, ref);
+                              },
+                              icon: const Icon(Icons.play_arrow),
+                              label: const Text('Weiter'),
+                            ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: _stop,
+                        icon: const Icon(Icons.stop),
+                        label: const Text('Beenden'),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

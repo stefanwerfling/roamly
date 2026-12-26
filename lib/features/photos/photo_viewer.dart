@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
 import '../../data/models/photo.dart';
@@ -56,6 +57,14 @@ class _PhotoViewerState extends ConsumerState<PhotoViewer> {
     setState(() => _photos = [for (final x in _photos) x.id == p.id ? updated : x]);
   }
 
+  Future<void> _toggleFavorite(Photo p) async {
+    final updated = p.copyWith(favorite: !p.favorite);
+    await ref.read(photoRepositoryProvider).setFavorite(p.id, updated.favorite);
+    if (mounted) setState(() => _photos = [for (final x in _photos) x.id == p.id ? updated : x]);
+  }
+
+  Future<void> _share(Photo p) => sharePhotos([p]);
+
   Future<void> _delete(Photo p) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -88,6 +97,15 @@ class _PhotoViewerState extends ConsumerState<PhotoViewer> {
         foregroundColor: Colors.white,
         title: Text('${_index + 1} / ${_photos.length}'),
         actions: [
+          IconButton(
+            tooltip: cur.favorite ? 'Kein Favorit mehr' : 'Als Favorit markieren',
+            icon: Icon(
+              cur.favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+              color: cur.favorite ? const Color(0xffffc83d) : null,
+            ),
+            onPressed: () => _toggleFavorite(cur),
+          ),
+          IconButton(tooltip: 'Teilen', icon: const Icon(Icons.share_outlined), onPressed: () => _share(cur)),
           // the partner's photos belong to the partner: only they can change or delete them
           if (cur.isMine) ...[
             IconButton(
@@ -137,4 +155,15 @@ class _PhotoViewerState extends ConsumerState<PhotoViewer> {
       ),
     );
   }
+}
+
+/// Shares photos in full quality (original files) with any app.
+Future<void> sharePhotos(List<Photo> photos, {String? text}) async {
+  if (photos.isEmpty) return;
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [for (final p in photos) XFile(AppPaths.instance.abs(p.path), mimeType: 'image/jpeg')],
+      text: text ?? (photos.length == 1 ? photos.first.caption : null),
+    ),
+  );
 }

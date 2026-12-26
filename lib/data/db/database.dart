@@ -67,6 +67,9 @@ class Photos extends Table with SyncColumns {
 
   /// null = mine, otherwise the partner's userId (schema v2)
   TextColumn get ownerId => text().nullable()();
+
+  /// personal favourite on this phone (schema v3)
+  BoolColumn get favorite => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('SavedPlaceRow')
@@ -117,7 +120,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'roamly'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -134,6 +137,9 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(photos, photos.ownerId);
         await m.createTable(contacts);
         await m.createTable(hikeDecisions);
+      }
+      if (from < 3) {
+        await m.addColumn(photos, photos.favorite);
       }
     },
     beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),

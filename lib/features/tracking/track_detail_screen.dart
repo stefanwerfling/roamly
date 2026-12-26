@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
@@ -11,6 +12,7 @@ import '../../app/providers.dart';
 import '../../core/geo/geo_math.dart';
 import '../../data/models/contact.dart';
 import '../../data/models/photo.dart';
+import '../../data/regions/region_models.dart';
 import '../../data/models/track.dart';
 import '../../map/layers/track_layer.dart';
 import '../../map/map_controller.dart';
@@ -19,6 +21,7 @@ import '../../services/app_paths.dart';
 import '../photos/photo_viewer.dart';
 import '../places/map_screen.dart' show segmentsOf, mapPhotosOf;
 import 'gpx.dart';
+import 'route_image.dart';
 import 'tracks_screen.dart' show formatDate;
 
 final _trackProvider = FutureProvider.family<Track?, String>((ref, id) {
@@ -38,11 +41,74 @@ class TrackDetailScreen extends ConsumerStatefulWidget {
 class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
   final _map = MapController();
   bool _fitted = false, _fittedOthers = false;
+  bool _onlyFavorites = false;
 
-  @override
-  void dispose() {
-    _map.dispose();
-    super.dispose();
+  /// Opens the preview of the hike picture (square light map with all lines + figures) to share it.
+  Future<void> _shareRouteImage({
+    required Track t,
+    required List<Track> others,
+    required List<TrackLine> lines,
+    required List<MapPhoto> photos,
+    required RegionData region,
+    required String Function(String?) nameOf,
+    required String? placeName,
+  }) async {
+    Rect? bounds;
+    for (final l in lines) {
+      for (final s in l.segments) {
+        for (final o in s) {
+          final r = Rect.fromCenter(center: o, width: 0, height: 0);
+          bounds = bounds == null ? r : bounds.expandToInclude(r);
+        }
+      }
+    }
+    if (bounds == null) return;
+    final safe = t.name.replaceAll(RegExp(r'[^\w\-äöüÄÖÜß ]'), '').trim().replaceAll(' ', '_');
+    final avg = t.movingS > 0 ? t.distanceM / t.movingS * 3.6 : 0.0;
+    final controller = MapController();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => RouteImagePreview(
+          controller: controller,
+          tempDir: AppPaths.instance.temp,
+          bounds: bounds!.inflate(0.3),
+          buildMap: (context) => RoamlyMap(
+            region: region,
+            controller: controller,
+            places: const [],
+            loadPlan: (id) => ref.read(regionRepositoryProvider).plan(region.info, id),
+            loadTile: (key) => ref.read(regionRepositoryProvider).tile(region.info, key),
+            tracks: lines,
+            photos: photos,
+          ),
+          title: t.name,
+          subtitle: [formatDate(t.startedAt), ?placeName].join(' · '),
+          legend: others.isEmpty
+              ? const []
+              : [
+                  for (final x in [t, ...others])
+                    (
+                      color: x.isMine ? const Color(0xff7656b8) : const Color(0xff1f8a86),
+                      text: '${x.isMine ? 'Ich' : nameOf(x.ownerId)} · ${GeoMath.formatDistance(x.distanceM)}',
+                    ),
+                ],
+          stats: [
+            (value: GeoMath.formatDistance(t.distanceM), label: 'Strecke'),
+            (value: GeoMath.formatDuration(Duration(seconds: t.movingS)), label: 'Zeit'),
+            (value: '${t.ascentM.round()} m', label: 'Aufstieg'),
+            (value: avg.toStringAsFixed(1).replaceAll('.', ','), label: 'Ø km/h'),
+          ],
+          fileName: safe.isEmpty ? 'wanderung' : safe,
+          onShare: (png) => SharePlus.instance.share(
+            ShareParams(
+              files: [XFile(png.path, mimeType: 'image/png')],
+              text: t.name,
+            ),
+          ),
+        ),
+      ),
+    );
+    controller.dispose();
   }
 
   Future<void> _rename(Track t) async {
@@ -147,6 +213,8 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
     }
     final place = track.placeId == null ? null : region.placeById[track.placeId];
     final avg = track.movingS > 0 ? track.distanceM / track.movingS * 3.6 : 0.0;
+    final favCount = photos.where((p) => p.favorite).length;
+    final shown = _onlyFavorites && favCount > 0 ? photos.where((p) => p.favorite).toList() : photos;
     Widget stat(String v, String l) => Column(
       children: [
         Text(v, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -158,10 +226,54 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
       appBar: AppBar(
         title: Text(track.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          IconButton(
-            tooltip: 'Als GPX teilen',
-            icon: const Icon(Icons.ios_share),
-            onPressed: () => _export(track, pts, photos),
+          PopupMenuButton<String>(
+            tooltip: 'Teilen',
+            icon: const Icon(Icons.share_outlined),
+            onSelected: (v) => switch (v) {
+              'image' => _shareRouteImage(
+                t: track,
+                others: others,
+                lines: [
+                  ...otherLines,
+                  TrackLine(id: track.id, segments: segments, highlighted: true, partner: !track.isMine),
+                ],
+                photos: mapPhotosOf(photos, region),
+                region: region,
+                nameOf: nameOf,
+                placeName: place?.name,
+              ),
+              'favorites' => sharePhotos(photos.where((p) => p.favorite).toList(), text: track.name),
+              'photos' => sharePhotos(photos, text: track.name),
+              'gpx' => _export(track, pts, photos),
+              _ => null,
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'image',
+                enabled: pts.isNotEmpty,
+                child: const ListTile(leading: Icon(Icons.map_outlined), title: Text('Wanderweg als Bild')),
+              ),
+              PopupMenuItem(
+                value: 'favorites',
+                enabled: photos.any((p) => p.favorite),
+                child: ListTile(
+                  leading: const Icon(Icons.star_outline_rounded),
+                  title: Text('Favoriten (${photos.where((p) => p.favorite).length})'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'photos',
+                enabled: photos.isNotEmpty,
+                child: ListTile(
+                  leading: const Icon(Icons.photo_library_outlined),
+                  title: Text('Alle Fotos (${photos.length})'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'gpx',
+                child: ListTile(leading: Icon(Icons.route_outlined), title: Text('GPX-Datei')),
+              ),
+            ],
           ),
           if (track.isMine)
             PopupMenuButton<String>(
@@ -261,6 +373,22 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
               child: Row(
                 children: [
                   Expanded(child: Text('Fotos (${photos.length})', style: theme.textTheme.titleSmall)),
+                  if (favCount > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: FilterChip(
+                        avatar: Icon(
+                          Icons.star_rounded,
+                          size: 18,
+                          color: _onlyFavorites ? null : const Color(0xffe0a640),
+                        ),
+                        label: Text('$favCount'),
+                        tooltip: 'Nur Favoriten',
+                        selected: _onlyFavorites,
+                        showCheckmark: false,
+                        onSelected: (v) => setState(() => _onlyFavorites = v),
+                      ),
+                    ),
                   if (track.isMine)
                     TextButton.icon(
                       onPressed: () => _addPhotos(track, pts),
@@ -270,6 +398,11 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
                 ],
               ),
             ),
+            if (photos.isNotEmpty && favCount == 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text('Tipp: Foto gedrückt halten markiert es als Favorit.', style: theme.textTheme.bodySmall),
+              ),
             if (photos.isEmpty)
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -287,21 +420,36 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
                   mainAxisSpacing: 6,
                   crossAxisSpacing: 6,
                 ),
-                itemCount: photos.length,
+                itemCount: shown.length,
                 itemBuilder: (context, i) => GestureDetector(
-                  onTap: () => context.push('/photos', extra: PhotoViewerArgs(photos, i)),
+                  onTap: () => context.push('/photos', extra: PhotoViewerArgs(shown, i)),
+                  onLongPress: () {
+                    HapticFeedback.selectionClick();
+                    ref.read(photoRepositoryProvider).setFavorite(shown[i].id, !shown[i].favorite);
+                  },
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(10),
                         child: Image.file(
-                          File(AppPaths.instance.abs(photos[i].thumbPath)),
+                          File(AppPaths.instance.abs(shown[i].thumbPath)),
                           fit: BoxFit.cover,
                           cacheWidth: 240,
                         ),
                       ),
-                      if (!photos[i].isMine)
+                      if (shown[i].favorite)
+                        const Positioned(
+                          left: 4,
+                          top: 4,
+                          child: Icon(
+                            Icons.star_rounded,
+                            size: 24,
+                            color: Color(0xffffc83d),
+                            shadows: [Shadow(blurRadius: 4, color: Color(0x99000000))],
+                          ),
+                        ),
+                      if (!shown[i].isMine)
                         Positioned(
                           right: 4,
                           bottom: 4,
@@ -310,7 +458,7 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
                             backgroundColor: const Color(0xff1f8a86),
                             foregroundColor: Colors.white,
                             child: Text(
-                              contacts[photos[i].ownerId]?.initial ?? '?',
+                              contacts[shown[i].ownerId]?.initial ?? '?',
                               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
                             ),
                           ),
