@@ -1,3 +1,4 @@
+import '../models/contact.dart';
 import '../models/photo.dart';
 import '../models/saved_place.dart';
 import '../models/track.dart';
@@ -18,6 +19,15 @@ abstract interface class TrackRepository {
 
   /// Tracks changed after [since] (including soft-deleted ones), for the sync service.
   Future<List<Track>> changesSince(DateTime since);
+
+  /// All tracks, newest first.
+  Future<List<Track>> all({bool includeDeleted = false});
+
+  /// Stores a partner's track as received (keeps its updatedAt, marks it synced) and replaces its points if given.
+  Future<void> saveRemote(Track track, List<TrackPoint>? points);
+
+  /// Links a track to a shared hike.
+  Future<void> setHike(String trackId, String hikeId);
 }
 
 abstract interface class PhotoRepository {
@@ -26,10 +36,25 @@ abstract interface class PhotoRepository {
   Future<void> save(Photo photo);
   Future<void> delete(String id);
   Future<List<Photo>> changesSince(DateTime since);
+  Future<Photo?> byId(String id);
+  Future<List<Photo>> all({bool includeDeleted = false});
+
+  /// Stores a partner's photo as received (keeps its updatedAt, marks it synced).
+  Future<void> saveRemote(Photo photo);
 }
 
 abstract interface class SavedPlaceRepository {
   Stream<List<SavedPlace>> watchAll();
   Future<void> toggle(String regionId, String placeId);
   Future<List<SavedPlace>> changesSince(DateTime since);
+}
+
+abstract interface class ContactRepository {
+  Stream<List<Contact>> watchAll();
+  Future<List<Contact>> all();
+  Future<Contact?> byId(String userId);
+  Future<void> save(Contact contact);
+
+  Future<String?> decision(String key);
+  Future<void> decide(String key, String contactId, bool accepted);
 }

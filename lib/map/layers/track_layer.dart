@@ -6,12 +6,21 @@ import 'base_layer.dart';
 
 /// A track in world coordinates, split into segments (pauses).
 class TrackLine {
-  const TrackLine({required this.id, required this.segments, this.live = false, this.highlighted = false});
+  const TrackLine({
+    required this.id,
+    required this.segments,
+    this.live = false,
+    this.highlighted = false,
+    this.partner = false,
+  });
 
   final String id;
   final List<List<Offset>> segments;
   final bool live;
   final bool highlighted;
+
+  /// Recorded by the partner (drawn in [MapStyle.trackPartner]).
+  final bool partner;
 }
 
 class TrackLayerPainter extends WorldPainter {
@@ -34,7 +43,7 @@ class TrackLayerPainter extends WorldPainter {
             path.lineTo(p.dx, p.dy);
           }
         }
-        final color = t.live ? style.trackLive : style.track;
+        final color = t.live ? style.trackLive : (t.partner ? style.trackPartner : style.track);
         final w = t.live || t.highlighted ? 4.5 : 3.0;
         canvas.drawPath(
           path,

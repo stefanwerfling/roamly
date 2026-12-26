@@ -66,6 +66,8 @@ class Track implements Syncable {
     this.placeId,
     this.regionId,
     this.notes,
+    this.ownerId,
+    this.hikeId,
     this.deletedAt,
     this.syncStatus = SyncStatus.local,
     this.remoteRevision,
@@ -88,6 +90,12 @@ class Track implements Syncable {
   final String? placeId;
   final String? regionId;
   final String? notes;
+
+  /// Who recorded it: null = this device's user, otherwise a partner's userId (then it is a read-only copy).
+  final String? ownerId;
+
+  /// Links the tracks of a hike done together (same value on both phones).
+  final String? hikeId;
   @override
   final DateTime createdAt;
   @override
@@ -104,6 +112,8 @@ class Track implements Syncable {
 
   bool get isActive => status != TrackStatus.finished;
 
+  bool get isMine => ownerId == null;
+
   Track copyWith({
     String? name,
     DateTime? endedAt,
@@ -113,6 +123,7 @@ class Track implements Syncable {
     double? descentM,
     int? movingS,
     String? notes,
+    String? hikeId,
     DateTime? updatedAt,
     DateTime? deletedAt,
     SyncStatus? syncStatus,
@@ -130,6 +141,8 @@ class Track implements Syncable {
     placeId: placeId,
     regionId: regionId,
     notes: notes ?? this.notes,
+    ownerId: ownerId,
+    hikeId: hikeId ?? this.hikeId,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt ?? this.deletedAt,
@@ -151,6 +164,8 @@ class Track implements Syncable {
     'placeId': placeId,
     'regionId': regionId,
     'notes': notes,
+    'ownerId': ownerId,
+    'hikeId': hikeId,
   };
 
   factory Track.fromJson(Map<String, dynamic> j) => Track(
@@ -166,6 +181,8 @@ class Track implements Syncable {
     placeId: j['placeId'] as String?,
     regionId: j['regionId'] as String?,
     notes: j['notes'] as String?,
+    ownerId: j['ownerId'] as String?,
+    hikeId: j['hikeId'] as String?,
     createdAt: parseTime(j['createdAt']),
     updatedAt: parseTime(j['updatedAt']),
     deletedAt: parseTimeOrNull(j['deletedAt']),

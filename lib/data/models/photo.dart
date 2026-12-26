@@ -17,6 +17,7 @@ class Photo implements Syncable {
     this.placeId,
     this.caption,
     this.remoteUrl,
+    this.ownerId,
     this.deletedAt,
     this.syncStatus = SyncStatus.local,
     this.remoteRevision,
@@ -33,6 +34,9 @@ class Photo implements Syncable {
   final String? placeId;
   final String? caption;
   final String? remoteUrl;
+
+  /// Who took it: null = this device's user, otherwise a partner's userId.
+  final String? ownerId;
   @override
   final DateTime createdAt;
   @override
@@ -46,6 +50,8 @@ class Photo implements Syncable {
 
   @override
   String get entityType => 'photos';
+
+  bool get isMine => ownerId == null;
 
   LatLng? get latLng => lat == null || lon == null ? null : LatLng(lat!, lon!);
 
@@ -69,6 +75,7 @@ class Photo implements Syncable {
     placeId: placeId,
     caption: caption ?? this.caption,
     remoteUrl: remoteUrl ?? this.remoteUrl,
+    ownerId: ownerId,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt ?? this.deletedAt,
@@ -88,6 +95,7 @@ class Photo implements Syncable {
     'placeId': placeId,
     'caption': caption,
     'remoteUrl': remoteUrl,
+    'ownerId': ownerId,
   };
 
   factory Photo.fromJson(Map<String, dynamic> j) => Photo(
@@ -101,6 +109,7 @@ class Photo implements Syncable {
     placeId: j['placeId'] as String?,
     caption: j['caption'] as String?,
     remoteUrl: j['remoteUrl'] as String?,
+    ownerId: j['ownerId'] as String?,
     createdAt: parseTime(j['createdAt']),
     updatedAt: parseTime(j['updatedAt']),
     deletedAt: parseTimeOrNull(j['deletedAt']),

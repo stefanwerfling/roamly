@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
 import '../../core/geo/geo_math.dart';
+import '../../data/models/contact.dart';
 import '../../data/models/photo.dart';
 import '../../data/models/track.dart';
 import '../../map/layers/track_layer.dart';
@@ -36,7 +37,7 @@ class TrackDetailScreen extends ConsumerStatefulWidget {
 
 class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
   final _map = MapController();
-  bool _fitted = false;
+  bool _fitted = false, _fittedOthers = false;
 
   @override
   void dispose() {
@@ -102,8 +103,19 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
   Widget build(BuildContext context) {
     final track = ref.watch(_trackProvider(widget.trackId)).value;
     final pts = ref.watch(trackPointsProvider(widget.trackId)).value ?? const <TrackPoint>[];
-    final photos = ref.watch(trackPhotosProvider(widget.trackId)).value ?? const <Photo>[];
+    final ownPhotos = ref.watch(trackPhotosProvider(widget.trackId)).value ?? const <Photo>[];
     final region = ref.watch(regionProvider).value;
+    final contacts = {for (final c in ref.watch(contactsProvider).value ?? const <Contact>[]) c.id: c};
+    // the other track(s) of a shared hike
+    final others = track?.hikeId == null
+        ? const <Track>[]
+        : [
+            for (final t in ref.watch(tracksProvider).value ?? const <Track>[])
+              if (t.hikeId == track!.hikeId && t.id != track.id) t,
+          ];
+    final photos = [...ownPhotos, for (final o in others) ...?ref.watch(trackPhotosProvider(o.id)).value]
+      ..sort((a, b) => a.takenAt.compareTo(b.takenAt));
+    String nameOf(String? owner) => owner == null ? 'Du' : (contacts[owner]?.name ?? 'Partner');
     final theme = Theme.of(context);
     if (track == null || region == null) {
       return Scaffold(
@@ -112,10 +124,20 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
       );
     }
     final segments = segmentsOf(pts, region);
-    if (!_fitted && pts.isNotEmpty) {
+    final otherLines = [
+      for (final o in others)
+        TrackLine(
+          id: o.id,
+          segments: segmentsOf(ref.watch(trackPointsProvider(o.id)).value ?? const [], region),
+          partner: !o.isMine,
+        ),
+    ];
+    final othersReady = otherLines.any((l) => l.segments.isNotEmpty);
+    if (pts.isNotEmpty && (!_fitted || (othersReady && !_fittedOthers))) {
       _fitted = true;
+      _fittedOthers = othersReady;
       var r = Rect.fromCenter(center: segments.first.first, width: 0, height: 0);
-      for (final s in segments) {
+      for (final s in [...segments, for (final l in otherLines) ...l.segments]) {
         for (final o in s) {
           r = r.expandToInclude(Rect.fromCenter(center: o, width: 0, height: 0));
         }
@@ -141,17 +163,18 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
             icon: const Icon(Icons.ios_share),
             onPressed: () => _export(track, pts, photos),
           ),
-          PopupMenuButton<String>(
-            onSelected: (v) => switch (v) {
-              'rename' => _rename(track),
-              'delete' => _delete(track),
-              _ => null,
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'rename', child: Text('Umbenennen')),
-              PopupMenuItem(value: 'delete', child: Text('Löschen')),
-            ],
-          ),
+          if (track.isMine)
+            PopupMenuButton<String>(
+              onSelected: (v) => switch (v) {
+                'rename' => _rename(track),
+                'delete' => _delete(track),
+                _ => null,
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'rename', child: Text('Umbenennen')),
+                PopupMenuItem(value: 'delete', child: Text('Löschen')),
+              ],
+            ),
         ],
       ),
       body: SafeArea(
@@ -168,7 +191,10 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
                       places: const [],
                       loadPlan: (id) => ref.read(regionRepositoryProvider).plan(region.info, id),
                       loadTile: (key) => ref.read(regionRepositoryProvider).tile(region.info, key),
-                      tracks: [TrackLine(id: track.id, segments: segments, highlighted: true)],
+                      tracks: [
+                        ...otherLines,
+                        TrackLine(id: track.id, segments: segments, highlighted: true, partner: !track.isMine),
+                      ],
                       photos: mapPhotosOf(photos, region),
                       onPhotosTap: (list) => context.push(
                         '/photos',
@@ -179,10 +205,43 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
               child: Text(
-                [formatDate(track.startedAt), if (place != null) place.name].join(' · '),
+                [
+                  formatDate(track.startedAt),
+                  if (place != null) place.name,
+                  if (!track.isMine) 'aufgezeichnet von ${nameOf(track.ownerId)}',
+                ].join(' · '),
                 style: theme.textTheme.bodySmall,
               ),
             ),
+            if (others.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 4,
+                  children: [
+                    for (final t in [track, ...others])
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 18,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: t.isMine ? const Color(0xff7656b8) : const Color(0xff1f8a86),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${nameOf(t.ownerId)} · ${GeoMath.formatDistance(t.distanceM)}',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: Row(
@@ -202,11 +261,12 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
               child: Row(
                 children: [
                   Expanded(child: Text('Fotos (${photos.length})', style: theme.textTheme.titleSmall)),
-                  TextButton.icon(
-                    onPressed: () => _addPhotos(track, pts),
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    label: const Text('Aus Galerie'),
-                  ),
+                  if (track.isMine)
+                    TextButton.icon(
+                      onPressed: () => _addPhotos(track, pts),
+                      icon: const Icon(Icons.add_photo_alternate_outlined),
+                      label: const Text('Aus Galerie'),
+                    ),
                 ],
               ),
             ),
@@ -230,13 +290,32 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
                 itemCount: photos.length,
                 itemBuilder: (context, i) => GestureDetector(
                   onTap: () => context.push('/photos', extra: PhotoViewerArgs(photos, i)),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.file(
-                      File(AppPaths.instance.abs(photos[i].thumbPath)),
-                      fit: BoxFit.cover,
-                      cacheWidth: 240,
-                    ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.file(
+                          File(AppPaths.instance.abs(photos[i].thumbPath)),
+                          fit: BoxFit.cover,
+                          cacheWidth: 240,
+                        ),
+                      ),
+                      if (!photos[i].isMine)
+                        Positioned(
+                          right: 4,
+                          bottom: 4,
+                          child: CircleAvatar(
+                            radius: 11,
+                            backgroundColor: const Color(0xff1f8a86),
+                            foregroundColor: Colors.white,
+                            child: Text(
+                              contacts[photos[i].ownerId]?.initial ?? '?',
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),

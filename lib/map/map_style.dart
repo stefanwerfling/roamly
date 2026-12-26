@@ -43,6 +43,7 @@ class MapStyle {
     required this.cSettlement,
     required this.track,
     required this.trackLive,
+    required this.trackPartner,
     required this.location,
   });
 
@@ -55,6 +56,9 @@ class MapStyle {
   /// Detail tiles: farm/forest tracks, foot paths, settlement areas.
   final Color cTrack, cFoot, cSettlement;
   final Color track, trackLive, location;
+
+  /// Partner's line of a shared hike.
+  final Color trackPartner;
 
   static const light = MapStyle(
     dark: false,
@@ -97,6 +101,7 @@ class MapStyle {
     cSettlement: Color(0xffebe3d3),
     track: Color(0xff7656b8),
     trackLive: Color(0xffc8553d),
+    trackPartner: Color(0xff1f8a86),
     location: Color(0xff1f6fd1),
   );
 
@@ -141,6 +146,7 @@ class MapStyle {
     cSettlement: Color(0xff2f353d),
     track: Color(0xffa98be6),
     trackLive: Color(0xfff08a6c),
+    trackPartner: Color(0xff4fc2bc),
     location: Color(0xff5aa2ff),
   );
 }

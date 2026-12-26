@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/database.dart';
+import '../models/contact.dart';
 import '../models/photo.dart';
 import '../models/saved_place.dart';
 import '../models/syncable.dart';
@@ -28,6 +29,8 @@ class DriftTrackRepository implements TrackRepository {
     placeId: r.placeId,
     regionId: r.regionId,
     notes: r.notes,
+    ownerId: r.ownerId,
+    hikeId: r.hikeId,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     deletedAt: r.deletedAt,
@@ -73,7 +76,9 @@ class DriftTrackRepository implements TrackRepository {
   }
 
   @override
-  Future<void> save(Track t) => _db
+  Future<void> save(Track t) => _upsert(t, updatedAt: DateTime.now(), syncStatus: _touched(t.syncStatus));
+
+  Future<void> _upsert(Track t, {required DateTime updatedAt, required SyncStatus syncStatus}) => _db
       .into(_db.tracks)
       .insertOnConflictUpdate(
         TracksCompanion.insert(
@@ -89,13 +94,55 @@ class DriftTrackRepository implements TrackRepository {
           placeId: Value(t.placeId),
           regionId: Value(t.regionId),
           notes: Value(t.notes),
+          ownerId: Value(t.ownerId),
+          hikeId: Value(t.hikeId),
           createdAt: t.createdAt,
-          updatedAt: DateTime.now(),
+          updatedAt: updatedAt,
           deletedAt: Value(t.deletedAt),
-          syncStatus: Value(_touched(t.syncStatus).name),
+          syncStatus: Value(syncStatus.name),
           remoteRevision: Value(t.remoteRevision),
         ),
       );
+
+  @override
+  Future<void> saveRemote(Track t, List<TrackPoint>? points) => _db.transaction(() async {
+    // keep the owner's updatedAt: it is the version used to detect later changes
+    await _upsert(t, updatedAt: t.updatedAt, syncStatus: SyncStatus.synced);
+    if (points == null) return;
+    await (_db.delete(_db.trackPoints)..where((p) => p.trackId.equals(t.id))).go();
+    await _db.batch((b) {
+      for (var i = 0; i < points.length; i++) {
+        final p = points[i];
+        b.insert(
+          _db.trackPoints,
+          TrackPointsCompanion.insert(
+            trackId: t.id,
+            seq: i,
+            segment: Value(p.segment),
+            lat: p.lat,
+            lon: p.lon,
+            ele: Value(p.ele),
+            accuracy: Value(p.accuracy),
+            speed: Value(p.speed),
+            time: p.time,
+          ),
+        );
+      }
+    });
+  });
+
+  @override
+  Future<void> setHike(String trackId, String hikeId) async {
+    // a link, not a content change: don't bump updatedAt
+    await (_db.update(_db.tracks)..where((t) => t.id.equals(trackId))).write(TracksCompanion(hikeId: Value(hikeId)));
+  }
+
+  @override
+  Future<List<Track>> all({bool includeDeleted = false}) async {
+    final q = _db.select(_db.tracks)..orderBy([(t) => OrderingTerm.desc(t.startedAt)]);
+    if (!includeDeleted) q.where((t) => t.deletedAt.isNull());
+    return (await q.get()).map(_fromRow).toList();
+  }
 
   @override
   Future<void> delete(String id) async {
@@ -154,6 +201,7 @@ class DriftPhotoRepository implements PhotoRepository {
     placeId: r.placeId,
     caption: r.caption,
     remoteUrl: r.remoteUrl,
+    ownerId: r.ownerId,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     deletedAt: r.deletedAt,
@@ -178,7 +226,25 @@ class DriftPhotoRepository implements PhotoRepository {
           .map((rows) => rows.map(_fromRow).toList());
 
   @override
-  Future<void> save(Photo p) => _db
+  Future<void> save(Photo p) => _upsert(p, updatedAt: DateTime.now(), syncStatus: _touched(p.syncStatus));
+
+  @override
+  Future<void> saveRemote(Photo p) => _upsert(p, updatedAt: p.updatedAt, syncStatus: SyncStatus.synced);
+
+  @override
+  Future<Photo?> byId(String id) async {
+    final r = await (_db.select(_db.photos)..where((p) => p.id.equals(id))).getSingleOrNull();
+    return r == null ? null : _fromRow(r);
+  }
+
+  @override
+  Future<List<Photo>> all({bool includeDeleted = false}) async {
+    final q = _db.select(_db.photos)..orderBy([(p) => OrderingTerm.asc(p.takenAt)]);
+    if (!includeDeleted) q.where((p) => p.deletedAt.isNull());
+    return (await q.get()).map(_fromRow).toList();
+  }
+
+  Future<void> _upsert(Photo p, {required DateTime updatedAt, required SyncStatus syncStatus}) => _db
       .into(_db.photos)
       .insertOnConflictUpdate(
         PhotosCompanion.insert(
@@ -192,10 +258,11 @@ class DriftPhotoRepository implements PhotoRepository {
           placeId: Value(p.placeId),
           caption: Value(p.caption),
           remoteUrl: Value(p.remoteUrl),
+          ownerId: Value(p.ownerId),
           createdAt: p.createdAt,
-          updatedAt: DateTime.now(),
+          updatedAt: updatedAt,
           deletedAt: Value(p.deletedAt),
-          syncStatus: Value(_touched(p.syncStatus).name),
+          syncStatus: Value(syncStatus.name),
           remoteRevision: Value(p.remoteRevision),
         ),
       );
@@ -274,4 +341,78 @@ class DriftSavedPlaceRepository implements SavedPlaceRepository {
   Future<List<SavedPlace>> changesSince(DateTime since) async => (await (_db.select(
     _db.savedPlaces,
   )..where((s) => s.updatedAt.isBiggerThanValue(since))).get()).map(_fromRow).toList();
+}
+
+class DriftContactRepository implements ContactRepository {
+  DriftContactRepository(this._db);
+
+  final AppDatabase _db;
+
+  static Contact _fromRow(ContactRow r) => Contact(
+    id: r.id,
+    name: r.name,
+    signKey: r.signKey,
+    boxKey: r.boxKey,
+    relation: ContactRelation.values.byName(r.relation),
+    status: ContactStatus.values.byName(r.status),
+    lastSeenAt: r.lastSeenAt,
+    lastSyncAt: r.lastSyncAt,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+    deletedAt: r.deletedAt,
+    syncStatus: parseSyncStatus(r.syncStatus),
+    remoteRevision: r.remoteRevision,
+  );
+
+  SimpleSelectStatement<$ContactsTable, ContactRow> get _query =>
+      _db.select(_db.contacts)..orderBy([(c) => OrderingTerm.asc(c.createdAt)]);
+
+  @override
+  Stream<List<Contact>> watchAll() => _query.watch().map((rows) => rows.map(_fromRow).toList());
+
+  @override
+  Future<List<Contact>> all() async => (await _query.get()).map(_fromRow).toList();
+
+  @override
+  Future<Contact?> byId(String userId) async {
+    final r = await (_db.select(_db.contacts)..where((c) => c.id.equals(userId))).getSingleOrNull();
+    return r == null ? null : _fromRow(r);
+  }
+
+  @override
+  Future<void> save(Contact c) => _db
+      .into(_db.contacts)
+      .insertOnConflictUpdate(
+        ContactsCompanion.insert(
+          id: c.id,
+          name: c.name,
+          signKey: c.signKey,
+          boxKey: c.boxKey,
+          relation: c.relation.name,
+          status: c.status.name,
+          lastSeenAt: Value(c.lastSeenAt),
+          lastSyncAt: Value(c.lastSyncAt),
+          createdAt: c.createdAt,
+          updatedAt: DateTime.now(),
+          deletedAt: Value(c.deletedAt),
+          syncStatus: Value(c.syncStatus.name),
+          remoteRevision: Value(c.remoteRevision),
+        ),
+      );
+
+  @override
+  Future<String?> decision(String key) async =>
+      (await (_db.select(_db.hikeDecisions)..where((d) => d.key.equals(key))).getSingleOrNull())?.decision;
+
+  @override
+  Future<void> decide(String key, String contactId, bool accepted) => _db
+      .into(_db.hikeDecisions)
+      .insertOnConflictUpdate(
+        HikeDecisionsCompanion.insert(
+          key: key,
+          contactId: contactId,
+          decision: accepted ? 'accepted' : 'ignored',
+          decidedAt: DateTime.now(),
+        ),
+      );
 }

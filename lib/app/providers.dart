@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../data/db/database.dart';
+import '../data/models/contact.dart';
 import '../data/models/photo.dart';
 import '../data/models/saved_place.dart';
 import '../data/models/track.dart';
@@ -12,10 +13,13 @@ import '../data/regions/region_repository.dart';
 import '../data/repositories/drift_repositories.dart';
 import '../data/repositories/repositories.dart';
 import '../data/sync/sync_service.dart';
+import '../features/partner/partner_sync.dart';
 import '../features/photos/photo_service.dart';
 import '../features/tracking/tracking_controller.dart';
 import '../map/layers/base_layer.dart';
 import '../map/map_controller.dart';
+import '../services/app_paths.dart';
+import '../services/identity_service.dart';
 import '../services/location_service.dart';
 
 // ---- infrastructure (override in tests) -----------------------------------------------------------------------------
@@ -31,7 +35,23 @@ final savedPlaceRepositoryProvider = Provider<SavedPlaceRepository>(
 );
 
 /// Local-only for now; swap for a real implementation once a backend exists.
-final syncServiceProvider = Provider<SyncService>((ref) => const NoopSyncService());
+final contactRepositoryProvider = Provider<ContactRepository>((ref) => DriftContactRepository(ref.watch(databaseProvider)));
+final identityServiceProvider = Provider<IdentityService>((ref) => IdentityService(const SecureSecretStore()));
+
+/// Partner sync on the local network (started/stopped with the app's visibility by the home shell).
+final partnerSyncProvider = Provider<PartnerSync>((ref) {
+  final sync = PartnerSync(
+    identities: ref.watch(identityServiceProvider),
+    contacts: ref.watch(contactRepositoryProvider),
+    tracks: ref.watch(trackRepositoryProvider),
+    photos: ref.watch(photoRepositoryProvider),
+    docsDir: AppPaths.instance.docs,
+  );
+  ref.onDispose(sync.dispose);
+  return sync;
+});
+final syncServiceProvider = Provider<SyncService>((ref) => ref.watch(partnerSyncProvider));
+final contactsProvider = StreamProvider<List<Contact>>((ref) => ref.watch(contactRepositoryProvider).watchAll());
 final regionRepositoryProvider = Provider<RegionRepository>((ref) => RegionRepository());
 final locationServiceProvider = Provider<LocationService>((ref) => LocationService());
 final photoServiceProvider = Provider<PhotoService>((ref) => PhotoService(ref.watch(photoRepositoryProvider)));

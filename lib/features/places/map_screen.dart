@@ -27,7 +27,7 @@ final trackLinesProvider = FutureProvider<List<TrackLine>>((ref) async {
   final repo = ref.watch(trackRepositoryProvider);
   final out = <TrackLine>[];
   for (final t in tracks.where((t) => t.status == TrackStatus.finished)) {
-    out.add(TrackLine(id: t.id, segments: segmentsOf(await repo.points(t.id), region)));
+    out.add(TrackLine(id: t.id, segments: segmentsOf(await repo.points(t.id), region), partner: !t.isMine));
   }
   return out;
 });

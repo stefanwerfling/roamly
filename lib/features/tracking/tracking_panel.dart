@@ -37,6 +37,7 @@ Future<void> takePhoto(BuildContext context, WidgetRef ref, {String? placeId}) a
   final pos = tracking.lastPosition ?? ref.read(locationProvider);
   await svc.add(
     file,
+    saveToGallery: true,
     position: pos == null ? null : LatLng(pos.latitude, pos.longitude),
     trackId: tracking.track?.id,
     placeId: placeId ?? tracking.track?.placeId,
