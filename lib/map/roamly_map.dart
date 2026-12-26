@@ -1,0 +1,330 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+
+import '../data/regions/region_models.dart';
+import 'layers/base_layer.dart';
+import 'layers/marker_layer.dart';
+import 'layers/track_layer.dart';
+import 'map_controller.dart';
+import 'map_style.dart';
+
+/// A photo marker on the map.
+class MapPhoto {
+  const MapPhoto({required this.id, required this.world, required this.thumbPath});
+
+  final String id;
+  final Offset world;
+  final String thumbPath;
+}
+
+/// The offline map: state map, town plans, trails, tracks, destinations, photos and own position.
+class RoamlyMap extends StatefulWidget {
+  const RoamlyMap({
+    super.key,
+    required this.region,
+    required this.controller,
+    required this.places,
+    required this.loadPlan,
+    this.layers = const MapLayers(),
+    this.selectedPlaceId,
+    this.selectedTrailId,
+    this.saved = const {},
+    this.tracks = const [],
+    this.photos = const [],
+    this.location,
+    this.locationAccuracyM = 0,
+    this.heading,
+    this.onPlaceTap,
+    this.onPhotosTap,
+    this.onEmptyTap,
+  });
+
+  final RegionData region;
+  final MapController controller;
+  final List<Place> places;
+  final Future<TownPlan> Function(String id) loadPlan;
+  final MapLayers layers;
+  final String? selectedPlaceId;
+  final String? selectedTrailId;
+  final Set<String> saved;
+  final List<TrackLine> tracks;
+  final List<MapPhoto> photos;
+  final Offset? location;
+  final double locationAccuracyM;
+  final double? heading;
+  final ValueChanged<Place>? onPlaceTap;
+  final ValueChanged<List<MapPhoto>>? onPhotosTap;
+  final VoidCallback? onEmptyTap;
+
+  @override
+  State<RoamlyMap> createState() => _RoamlyMapState();
+}
+
+class _RoamlyMapState extends State<RoamlyMap> with TickerProviderStateMixin {
+  late BaseMapPaths _paths;
+  final _markers = MarkerCache();
+  final _plans = <String, PlanPaths>{};
+  final _loading = <String>{};
+  List<PlanPaths> _planList = const [];
+  double _startScale = 1;
+  Offset _lastFocal = Offset.zero;
+  Offset? _doubleTapAt;
+  bool _wasDark = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _paths = BaseMapPaths(widget.region.geometry);
+    widget.controller.attach(this);
+    widget.controller.addListener(_watchPlans);
+  }
+
+  @override
+  void didUpdateWidget(RoamlyMap old) {
+    super.didUpdateWidget(old);
+    if (old.region != widget.region) {
+      _paths = BaseMapPaths(widget.region.geometry);
+      _plans.clear();
+      _planList = const [];
+    }
+    if (old.controller != widget.controller) {
+      old.controller
+        ..removeListener(_watchPlans)
+        ..detach();
+      widget.controller
+        ..attach(this)
+        ..addListener(_watchPlans);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller
+      ..removeListener(_watchPlans)
+      ..detach();
+    super.dispose();
+  }
+
+  /// Loads the plan of the town in view once zoomed in close enough.
+  void _watchPlans() {
+    final c = widget.controller;
+    if (c.scale < cityFrom - 1 || c.size == Size.zero) return;
+    final vp = c.viewport;
+    for (final ref in widget.region.geometry.plans) {
+      final r = Rect.fromCircle(center: ref.world, radius: ref.radius * 1.1);
+      if (!r.overlaps(vp) || _plans.containsKey(ref.id) || _loading.contains(ref.id)) continue;
+      if (_loading.length >= 2) break;
+      _loading.add(ref.id);
+      widget.loadPlan(ref.id).then((plan) {
+        if (!mounted) return;
+        setState(() {
+          _plans[ref.id] = PlanPaths(plan);
+          while (_plans.length > 4) {
+            // drop the one farthest from the view centre
+            final centre = widget.controller.center;
+            final far = _plans.values.reduce((a, b) =>
+                (a.plan.bounds.center - centre).distance > (b.plan.bounds.center - centre).distance ? a : b);
+            _plans.remove(far.plan.id);
+          }
+          _planList = _plans.values.toList();
+        });
+      }).whenComplete(() => _loading.remove(ref.id));
+    }
+  }
+
+  void _onTapUp(TapUpDetails d) {
+    final hit = _markers.hitTest(d.localPosition);
+    if (hit != null) {
+      widget.onPlaceTap?.call(hit);
+    } else {
+      widget.onEmptyTap?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    if (dark != _wasDark) {
+      _markers.clearLabels();
+      _wasDark = dark;
+    }
+    final style = dark ? MapStyle.darkStyle : MapStyle.light;
+    final c = widget.controller;
+    final metre = widget.region.projection.unitsPerMetre;
+    return LayoutBuilder(builder: (context, box) {
+      final size = box.biggest;
+      WidgetsBinding.instance.addPostFrameCallback((_) => c.setSize(size));
+      return Listener(
+        onPointerSignal: (e) {
+          if (e is PointerScrollEvent) c.zoomAt(e.localPosition, math.pow(0.998, e.scrollDelta.dy).toDouble());
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: _onTapUp,
+          onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
+          onDoubleTap: () {
+            final at = _doubleTapAt ?? size.center(Offset.zero);
+            final target = c.toWorld(at);
+            final s1 = c.scale * 2;
+            // keep the tapped point under the finger
+            final centre = target - (at - size.center(Offset.zero)) / s1;
+            c.animateTo(center: centre, scale: s1, duration: const Duration(milliseconds: 300));
+          },
+          onScaleStart: (d) {
+            c.stopAnimation();
+            _startScale = c.scale;
+            _lastFocal = d.localFocalPoint;
+          },
+          onScaleUpdate: (d) {
+            final delta = d.localFocalPoint - _lastFocal;
+            _lastFocal = d.localFocalPoint;
+            if (d.pointerCount > 1 || d.scale != 1) {
+              final target = _startScale * d.scale;
+              c.zoomAt(d.localFocalPoint, target / c.scale);
+            }
+            c.panBy(delta);
+          },
+          onScaleEnd: (d) {
+            if (d.pointerCount == 0) c.fling(d.velocity.pixelsPerSecond);
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(
+                child: CustomPaint(painter: BaseLayerPainter(c, paths: _paths, style: style, layers: widget.layers)),
+              ),
+              RepaintBoundary(child: CustomPaint(painter: PlanLayerPainter(c, plans: _planList, style: style, metre: metre))),
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: TrailLayerPainter(c,
+                      paths: _paths, style: style, showAll: widget.layers.trails, selected: widget.selectedTrailId),
+                ),
+              ),
+              RepaintBoundary(child: CustomPaint(painter: TrackLayerPainter(c, tracks: widget.tracks, style: style))),
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: MarkerLayerPainter(
+                    camera: c,
+                    places: widget.places,
+                    categories: widget.region.categoryById,
+                    style: style,
+                    cache: _markers,
+                    selected: widget.selectedPlaceId,
+                    saved: widget.saved,
+                  ),
+                ),
+              ),
+              if (widget.photos.isNotEmpty) _PhotoLayer(controller: c, photos: widget.photos, onTap: widget.onPhotosTap),
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: LocationLayerPainter(
+                    camera: c,
+                    style: style,
+                    world: widget.location,
+                    accuracyWorld: widget.locationAccuracyM * metre,
+                    heading: widget.heading,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
+/// Photo thumbnails, clustered on a screen grid.
+class _PhotoLayer extends StatelessWidget {
+  const _PhotoLayer({required this.controller, required this.photos, this.onTap});
+
+  final MapController controller;
+  final List<MapPhoto> photos;
+  final ValueChanged<List<MapPhoto>>? onTap;
+
+  static const _cell = 64.0, _size = 46.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final size = controller.size;
+        final clusters = <int, List<(MapPhoto, Offset)>>{};
+        for (final p in photos) {
+          final s = controller.toScreen(p.world);
+          if (s.dx < -_size || s.dy < -_size || s.dx > size.width + _size || s.dy > size.height + _size) continue;
+          final key = (s.dx / _cell).floor() * 100000 + (s.dy / _cell).floor();
+          clusters.putIfAbsent(key, () => []).add((p, s));
+        }
+        return Stack(
+          children: [
+            for (final group in clusters.values)
+              Positioned(
+                left: group.map((e) => e.$2.dx).reduce((a, b) => a + b) / group.length - _size / 2,
+                top: group.map((e) => e.$2.dy).reduce((a, b) => a + b) / group.length - _size - 8,
+                child: _PhotoPin(
+                  thumb: group.first.$1.thumbPath,
+                  count: group.length,
+                  onTap: () => onTap?.call(group.map((e) => e.$1).toList()),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _PhotoPin extends StatelessWidget {
+  const _PhotoPin({required this.thumb, required this.count, this.onTap});
+
+  final String thumb;
+  final int count;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const s = _PhotoLayer._size;
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: s + 8,
+        height: s + 8,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: s,
+              height: s,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 6, offset: Offset(0, 2))],
+              ),
+              padding: const EdgeInsets.all(2.5),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(File(thumb), fit: BoxFit.cover, cacheWidth: 128, gaplessPlayback: true,
+                    errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xffcccccc))),
+              ),
+            ),
+            if (count > 1)
+              Positioned(
+                right: 0,
+                top: -6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(color: const Color(0xffc8553d), borderRadius: BorderRadius.circular(9)),
+                  child: Text('$count', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

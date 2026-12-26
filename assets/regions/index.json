@@ -1,0 +1,23 @@
+{
+ "regions": [
+  {
+   "id": "de-th",
+   "name": "Thüringen",
+   "country": "DE",
+   "center": {
+    "lat": 50.9,
+    "lon": 11
+   },
+   "bbox": [
+    50.19,
+    9.86,
+    51.66,
+    12.67
+   ],
+   "base": "assets/regions/de-th/base.json",
+   "places": "assets/regions/de-th/places.json",
+   "categories": "assets/regions/de-th/categories.json",
+   "plans": "assets/regions/de-th/plans/"
+  }
+ ]
+}

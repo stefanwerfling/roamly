@@ -1,0 +1,212 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
+import 'package:share_plus/share_plus.dart';
+
+import '../../app/providers.dart';
+import '../../core/geo/geo_math.dart';
+import '../../data/models/photo.dart';
+import '../../data/models/track.dart';
+import '../../map/layers/track_layer.dart';
+import '../../map/map_controller.dart';
+import '../../map/roamly_map.dart';
+import '../../services/app_paths.dart';
+import '../photos/photo_viewer.dart';
+import '../places/map_screen.dart' show segmentsOf, mapPhotosOf;
+import 'gpx.dart';
+import 'tracks_screen.dart' show formatDate;
+
+final _trackProvider = FutureProvider.family<Track?, String>((ref, id) {
+  ref.watch(tracksProvider); // refresh on changes
+  return ref.watch(trackRepositoryProvider).byId(id);
+});
+
+class TrackDetailScreen extends ConsumerStatefulWidget {
+  const TrackDetailScreen({super.key, required this.trackId});
+
+  final String trackId;
+
+  @override
+  ConsumerState<TrackDetailScreen> createState() => _TrackDetailScreenState();
+}
+
+class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> {
+  final _map = MapController();
+  bool _fitted = false;
+
+  @override
+  void dispose() {
+    _map.dispose();
+    super.dispose();
+  }
+
+  Future<void> _rename(Track t) async {
+    final c = TextEditingController(text: t.name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Name der Wanderung'),
+        content: TextField(controller: c, autofocus: true),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+          FilledButton(onPressed: () => Navigator.pop(context, c.text.trim()), child: const Text('Speichern')),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty) return;
+    await ref.read(trackRepositoryProvider).save(t.copyWith(name: name));
+  }
+
+  Future<void> _export(Track t, List<TrackPoint> pts, List<Photo> photos) async {
+    final safe = t.name.replaceAll(RegExp(r'[^\w\-äöüÄÖÜß ]'), '').trim().replaceAll(' ', '_');
+    final file = File(p.join(AppPaths.instance.temp, '${safe.isEmpty ? 'wanderung' : safe}.gpx'));
+    await file.writeAsString(Gpx.build(t, pts, photos: photos));
+    await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'application/gpx+xml')], subject: t.name));
+  }
+
+  Future<void> _delete(Track t) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Wanderung löschen?'),
+        content: const Text('Die Fotos bleiben erhalten.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Abbrechen')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Löschen')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ref.read(trackRepositoryProvider).delete(t.id);
+    if (mounted) context.pop();
+  }
+
+  Future<void> _addPhotos(Track t, List<TrackPoint> pts) async {
+    final svc = ref.read(photoServiceProvider);
+    final files = await svc.pickFromGallery();
+    for (final f in files) {
+      await svc.add(f, trackId: t.id, placeId: t.placeId, trackPoints: pts);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final track = ref.watch(_trackProvider(widget.trackId)).value;
+    final pts = ref.watch(trackPointsProvider(widget.trackId)).value ?? const <TrackPoint>[];
+    final photos = ref.watch(trackPhotosProvider(widget.trackId)).value ?? const <Photo>[];
+    final region = ref.watch(regionProvider).value;
+    final theme = Theme.of(context);
+    if (track == null || region == null) {
+      return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+    }
+    final segments = segmentsOf(pts, region);
+    if (!_fitted && pts.isNotEmpty) {
+      _fitted = true;
+      var r = Rect.fromCenter(center: segments.first.first, width: 0, height: 0);
+      for (final s in segments) {
+        for (final o in s) {
+          r = r.expandToInclude(Rect.fromCenter(center: o, width: 0, height: 0));
+        }
+      }
+      _map.fit(r.inflate(2), padding: const EdgeInsets.all(36), maxScale: 60, animate: false);
+    }
+    final place = track.placeId == null ? null : region.placeById[track.placeId];
+    final avg = track.movingS > 0 ? track.distanceM / track.movingS * 3.6 : 0.0;
+    Widget stat(String v, String l) => Column(children: [
+          Text(v, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(l, style: theme.textTheme.labelSmall),
+        ]);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(track.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(tooltip: 'Als GPX teilen', icon: const Icon(Icons.ios_share), onPressed: () => _export(track, pts, photos)),
+          PopupMenuButton<String>(
+            onSelected: (v) => switch (v) {
+              'rename' => _rename(track),
+              'delete' => _delete(track),
+              _ => null,
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'rename', child: Text('Umbenennen')),
+              PopupMenuItem(value: 'delete', child: Text('Löschen')),
+            ],
+          ),
+        ],
+      ),
+      body: ListView(
+        children: [
+          SizedBox(
+            height: math.min(320, MediaQuery.sizeOf(context).height * 0.5),
+            child: pts.isEmpty
+                ? const Center(child: Text('Keine GPS-Punkte aufgezeichnet.'))
+                : RoamlyMap(
+                    region: region,
+                    controller: _map,
+                    places: const [],
+                    loadPlan: (id) => ref.read(regionRepositoryProvider).plan(region.info, id),
+                    tracks: [TrackLine(id: track.id, segments: segments, highlighted: true)],
+                    photos: mapPhotosOf(photos, region),
+                    onPhotosTap: (list) => context.push('/photos',
+                        extra: PhotoViewerArgs(photos, photos.indexWhere((p) => p.id == list.first.id))),
+                  ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: Text(
+              [formatDate(track.startedAt), if (place != null) place.name].join(' · '),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+              stat(GeoMath.formatDistance(track.distanceM), 'Strecke'),
+              stat(GeoMath.formatDuration(Duration(seconds: track.movingS)), 'Zeit'),
+              stat('${track.ascentM.round()} m', 'Aufstieg'),
+              stat('${track.descentM.round()} m', 'Abstieg'),
+              stat(avg.toStringAsFixed(1).replaceAll('.', ','), 'Ø km/h'),
+            ]),
+          ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+            child: Row(children: [
+              Expanded(child: Text('Fotos (${photos.length})', style: theme.textTheme.titleSmall)),
+              TextButton.icon(
+                onPressed: () => _addPhotos(track, pts),
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: const Text('Aus Galerie'),
+              ),
+            ]),
+          ),
+          if (photos.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
+              child: Text('Fotos aus der Galerie werden anhand ihrer GPS-Daten oder der Aufnahmezeit auf der Strecke platziert.'),
+            )
+          else
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 120, mainAxisSpacing: 6, crossAxisSpacing: 6),
+              itemCount: photos.length,
+              itemBuilder: (context, i) => GestureDetector(
+                onTap: () => context.push('/photos', extra: PhotoViewerArgs(photos, i)),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.file(File(AppPaths.instance.abs(photos[i].thumbPath)), fit: BoxFit.cover, cacheWidth: 240),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

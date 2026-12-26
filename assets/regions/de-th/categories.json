@@ -1,0 +1,64 @@
+{
+ "categories": [
+  {
+   "id": "altstadt",
+   "name": "Städte & Altstädte",
+   "color": "#c8553d",
+   "icon": "M3 20V11l4-3 4 3v9M11 20v-6l5-4 5 4v6M2 20h20M6 14h2M15 16h2"
+  },
+  {
+   "id": "burg",
+   "name": "Burgen & Schlösser",
+   "color": "#7656b8",
+   "icon": "M4 20V9h2V6h2v3h3V6h2v3h3V6h2v3h2v11M4 20h16M10 20v-4a2 2 0 0 1 4 0v4M4 12h16"
+  },
+  {
+   "id": "ruine",
+   "name": "Ruinen & Klöster",
+   "color": "#8a6d52",
+   "icon": "M4 20V9l2-1.5V10l2-1v11M16 20V11l2 1V9.5l2 1.5v9M8 20v-5a4 4 0 0 1 8 0v5M2 20h20"
+  },
+  {
+   "id": "kirche",
+   "name": "Kirchen & Dome",
+   "color": "#a0527e",
+   "icon": "M12 2v5M10 4h4M6 21V12l6-5 6 5v9M3 21h18M10 21v-4a2 2 0 0 1 4 0v4"
+  },
+  {
+   "id": "wandern",
+   "name": "Wanderwege",
+   "color": "#3f8f4f",
+   "icon": "M12 3v18M12 5h6l2.5 2.5L18 10h-6M12 12H6l-2.5 2.5L6 17h6M8 21h8"
+  },
+  {
+   "id": "wasser",
+   "name": "Wasserfälle, Quellen & Höhlen",
+   "color": "#2a7fb8",
+   "icon": "M5 4h14M8 4v8M12 4v10M16 4v8M3.5 17c2 0 2.2-1.5 4.2-1.5s2.2 1.5 4.3 1.5 2.2-1.5 4.3-1.5 2.2 1.5 4.2 1.5M3.5 20.5c2 0 2.2-1.5 4.2-1.5s2.2 1.5 4.3 1.5 2.2-1.5 4.3-1.5 2.2 1.5 4.2 1.5"
+  },
+  {
+   "id": "natur",
+   "name": "Gipfel, Türme & Aussicht",
+   "color": "#6b9a2e",
+   "icon": "M2 20l7-12 4 6 3-4 6 10zM7.4 10.8L9 12.3l1.4-1.5"
+  },
+  {
+   "id": "park",
+   "name": "Schlossparks & Gärten",
+   "color": "#b9842a",
+   "icon": "M12 21v-6M12 15c-4 0-6-2.5-6-5.5S8.5 3 12 3s6 3 6 6.5S16 15 12 15zM8.5 21h7"
+  },
+  {
+   "id": "museum",
+   "name": "Museen & Denkmäler",
+   "color": "#4c6688",
+   "icon": "M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"
+  },
+  {
+   "id": "freizeit",
+   "name": "Freizeit & Tierparks",
+   "color": "#2f9e8f",
+   "icon": "M12 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 4v14M5 11h14M7 6l10 10M17 6L7 16M8 21l4-10 4 10"
+  }
+ ]
+}
